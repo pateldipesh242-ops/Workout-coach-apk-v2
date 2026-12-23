@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1466d6">
+<title>Workout Coach PWA</title>
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#eef2f6;--card:#fff;--ink:#14202e;--mute:#5a6878;--line:#d5dde6;--go:#1466d6;--warn:#b45309;--ok:#15803d}
+*{box-sizing:inherit}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101a27;--card:#182536;--ink:#eef4fb;--mute:#9fb0c4;--line:#2c3d53;--go:#5aa6ff;--warn:#fbbf24;--ok:#4ade80}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:35rem;margin:auto;padding:1rem}
+h1{font-size:1.35rem;margin:0 0 .4rem}h3{font-size:1.05rem;margin:0}
+select,input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.55rem}
+button{cursor:pointer}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+.row>*{flex:1;min-width:7.5rem}
+select{width:100%;margin-bottom:.5rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.85rem;margin:.7rem 0}
+.set{display:flex;gap:.5rem;align-items:center;margin-top:.4rem}.set input{width:0;flex:1}
+small{color:var(--mute)}.tip{color:var(--go);font-weight:700;margin:.4rem 0}.pain{color:var(--warn);font-weight:700}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid var(--line)}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}
+summary{margin:.5rem 0;cursor:pointer}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.timer strong{font-variant-numeric:tabular-nums;font-size:1.1rem}
+.habit-grid{display:grid;gap:.6rem;margin-top:.6rem}
+.habit-item{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.habit-item label{display:flex;align-items:center;gap:.45rem;font-weight:600}
+.habit-ctrl{display:flex;align-items:center;gap:.4rem}
+.habit-ctrl input[type=number]{width:5.5rem;padding:.35rem .5rem}
+.habit-ctrl button{padding:.3rem .6rem;min-width:2.2rem}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:.25rem}
+.bar>div{height:100%;background:var(--go);transition:width .2s}
+.bar>div.done{background:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="align-items:center">
+    <h1 style="flex:1">Workout Coach</h1>
+    <span id="statusBadge" class="badge ok">Normal mode</span>
+  </div>
+  <select id="day" aria-label="Din"></select>
+  <select id="plan" aria-label="Plan"></select>
+
+  <section>
+    <div class="row" style="margin:0;align-items:center">
+      <label style="flex:1"><input type="checkbox" id="notWell"> Aaj "Not well" / recovery reset (1 step neeche + rebuild)</label>
+      <button type="button" id="installBtn" hidden>Install App</button>
+    </div>
+    <small id="cycleInfo">4-week cycle tracker active.</small>
+  </section>
+
+  <section id="habitsBox">
+    <div class="row" style="margin:0;align-items:center">
+      <h3 style="flex:1">Daily Targets</h3>
+      <span id="habitBadge" class="badge">0/3 Done</span>
+    </div>
+    <div class="habit-grid">
+      <div class="habit-item">
+        <label><input type="checkbox" id="mWalk"> Morning Walk (Suve)</label>
+        <div class="habit-ctrl">
+          <input type="number" id="mWalkMin" min="0" inputmode="numeric" placeholder="min" aria-label="Morning walk minutes">
+          <small>min</small>
+        </div>
+      </div>
+
+      <div>
+        <div class="habit-item">
+          <label for="water">Water (Target: 15 glass)</label>
+          <div class="habit-ctrl">
+            <button type="button" id="wMinus" aria-label="Minus 1 glass">-</button>
+            <input type="number" id="water" min="0" max="50" inputmode="numeric" value="0">
+            <button type="button" id="wPlus" aria-label="Plus 1 glass">+</button>
+          </div>
+        </div>
+        <div class="bar"><div id="waterBar" style="width:0%"></div></div>
+      </div>
+
+      <div>
+        <div class="habit-item">
+          <label for="steps">Steps (Target: 10,000)</label>
+          <div class="habit-ctrl">
+            <input type="number" id="steps" min="0" step="500" inputmode="numeric" placeholder="0">
+            <button type="button" id="sPlus1k">+1k</button>
+          </div>
+        </div>
+        <div class="bar"><div id="stepsBar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="timer">
+    <div><strong>Rest timer: <span id="tval">01:30</span></strong><br><small>Set ke baad countdown</small></div>
+    <div class="row" style="margin:0;flex:0 0 auto">
+      <button type="button" id="t60">60s</button>
+      <button type="button" id="t90">90s</button>
+      <button type="button" id="tstop">Stop</button>
+    </div>
+  </section>
+
+  <small>Pehle 5–10 min warm-up aur halke sets. Tez dard, chakkar ya saans mein dikkat ho to turant rukein.</small>
+  <div id="list"></div>
+
+  <section>
+    <h3>4-Week Check-In & Summary</h3>
+    <div id="cycleSummary"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:.7rem 0">
+    <div id="sum"></div>
+  </section>
+
+  <div class="row">
+    <button type="button" id="xl">Excel / CSV</button>
+    <button type="button" id="expJson">Backup JSON</button>
+    <button type="button" id="impMerge">Merge JSON</button>
+    <button type="button" id="impReplace">Replace JSON</button>
+    <button type="button" id="clearDay">Reset day</button>
+  </div>
+  <input type="file" id="impFile" accept="application/json" hidden>
+  <small id="msg" role="status"></small>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const EX={
+"Lat Pulldown":["Chhati upar, bar ko upper chest tak lao, kohni neeche","Gardan ke peeche mat lao, jhoolo mat",5],
+"Seated Cable Row":["Kamar seedhi, handle pet tak, shoulder blades dabao","Kamar gol ya aage-peeche mat karo",5],
+"High-to-Low Cable Row":["Pulley upar, kohni pasli tak kheencho","Dhad mat ghumao",2.5],
+"Shoulder Press":["Kaan ke level se upar press karo","Kamar arch mat karo",2],
+"Lateral Raise":["Kohni halki mudi, kandhe ke level tak uthao","Jhatka aur shrug nahi",1],
+"Face Pull":["Rope maathe ki taraf, sire kaano tak kholo","Peeche mat jhuko",2.5],
+"Biceps Curl":["Kohni body ke paas, upar squeeze","Body mat jhulao",1],
+"Hammer Curl":["Hatheli andar ki taraf rakhke curl karo","Kohni aage mat bhagao",1],
+"Chest Press":["Handle chhati ke level par, seedha aage press","Kohni 90° se zyada bahar nahi",5],
+"Pec Fly":["Halki mudi kohni, haath saamne milao","Zyada peeche stretch mat karo",2.5],
+"Triceps Pushdown":["Kohni fix, neeche poora seedha karo","Kandhe se push mat karo",2.5],
+"Overhead Triceps Extension":["Weight sar ke peeche le jao, phir upar","Kamar arch aur kohni phailana nahi",1],
+"Incline DB Press":["Bench 30–45°, chhati ke upar press","Kalai seedhi, spotter rakho",2],
+"Machine Chest Press":["Peeth tikao, control se press","Lock par jhatka nahi",5],
+"One-Arm Row":["Haath-ghutna bench par, kohni kamar tak","Dhad mat ghumao",2],
+"Close-Grip Pulldown":["Handle upper chest tak","Peeche zyada mat jhuko",5],
+"Squat ya Leg Press":["Pair shoulder width, control se neeche","Ghutne andar mat aane do, rack/safety use karo",5],
+"Romanian Deadlift":["Hips peeche, bar tango ke paas","Kamar bilkul gol nahi",5],
+"Leg Curl":["Edi ko hips ki taraf lao","Hips mat uthao",2.5],
+"Calf Raise":["Poora neeche stretch, upar 1 sec ruko","Uchhalo mat",5],
+"Plank":["Sar se edi tak seedhi line, saans lete raho","Kamar neeche mat girne do",0],
+"Leg Press":["Peeth seat par, control se neeche aur upar","Ghutne jhatke se lock mat karo",5],
+"Hip Thrust":["Edi se dhakka, upar hips squeeze","Kamar se mat uthao",5],
+"Lunges":["Lamba kadam, peeche ka ghutna neeche","Aage ka ghutna andar mat mudne do",1],
+"Leg Extension":["Seedha karo, 1 sec ruko, dheere neeche","Jhatka nahi, ghutne mein dard ho to chhodo",2.5],
+"Knee Raise":["Ghutne pet ki taraf lao","Jhoolo mat",0],
+"Dead Bug":["Kamar zameen par, ulta haath-pair seedha karo","Kamar uthne mat do",0],
+"Incline Walk":["Seedhe chalo, lambi saans","Handle par latko mat",0]
+};
+const P=s=>s.split("|").map(x=>x.split(":"));
+const PLANS={
+"Back + Shoulders + Biceps":P("Lat Pulldown:3×10–12|Seated Cable Row:3×10–12|High-to-Low Cable Row:3×12|Shoulder Press:3×8–10|Lateral Raise:3×12–15|Face Pull:3×15|Biceps Curl:3×12|Hammer Curl:2×12|Incline Walk:1×15 min"),
+"Upper A":P("Chest Press:3×8–10|Pec Fly:2×12|Lat Pulldown:3×8–12|Seated Cable Row:3×10–12|Shoulder Press:3×8–10|Lateral Raise:3×12–15|Biceps Curl:2×12|Triceps Pushdown:2×12"),
+"Lower A":P("Squat ya Leg Press:4×8–10|Romanian Deadlift:3×10|Leg Curl:3×12|Calf Raise:3×15|Plank:3×30–45 sec"),
+"Upper B":P("Incline DB Press:3×8–12|Machine Chest Press:3×12|One-Arm Row:3×10|Close-Grip Pulldown:3×10–12|Lateral Raise:3×15|Face Pull:3×15|Hammer Curl:3×12|Overhead Triceps Extension:3×12"),
+"Lower B":P("Leg Press:3×12|Hip Thrust:3×10|Lunges:3×10|Leg Extension:3×12|Leg Curl:3×12|Calf Raise:3×15|Knee Raise:3×10"),
+"Cardio + Core":P("Incline Walk:1×30 min|Plank:3×30–45 sec|Knee Raise:3×10|Dead Bug:3×10"),
+"Sunday Off":[]
+};
+const byDay=["Sunday Off","Upper A","Lower A","Cardio + Core","Upper B","Lower B","Back + Shoulders + Biceps"];
+const $=id=>document.getElementById(id);
+const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-");
+const at=k=>new Date(k+"T12:00");
+const wd=k=>at(k).toLocaleDateString("en-IN",{weekday:"long"});
+const fmt=k=>k.split("-").reverse().join("-");
+const has=s=>Array.isArray(s)&&((s[0]!==""&&s[0]!=null)||(s[1]!==""&&s[1]!=null));
+
+let log={};
+try{log=JSON.parse(localStorage.getItem("wlog3")||localStorage.getItem("wlog2")||"{}")||{}}catch(_){}
+if(!log["2026-12-23"])log["2026-12-23"]={plan:"Back + Shoulders + Biceps",notWell:false,ex:{"Lat Pulldown":{s:[[35,15],[40,15],[40,15]]},"Seated Cable Row":{s:[[40,30],[50,15],[50,15]]},"High-to-Low Cable Row":{s:[[25,""],[30,""],[30,""]]},"Face Pull":{s:[[25,15],[30,15]]}}};
+
+const now=new Date(),today=key(now);
+let day=today, importMode="merge", deferredPrompt=null;
+const planFor=k=>log[k]?.plan||(k==="2026-12-24"?"Lower B":byDay[at(k).getDay()]);
+const rec=()=>log[day]||(log[day]={plan:planFor(day),notWell:false,ex:{},habits:{}});
+const getHabits=k=>log[k]?.habits||{walk:false,walkMin:"",water:0,steps:0};
+
+function renderHabits(){
+  const h=getHabits(day);
+  $("mWalk").checked=!!h.walk;
+  $("mWalkMin").value=h.walkMin??"";
+  const water=Math.max(0,+h.water||0);
+  const steps=Math.max(0,+h.steps||0);
+  $("water").value=water;
+  $("steps").value=steps||"";
+  const wPct=Math.min(100,Math.round((water/15)*100));
+  const sPct=Math.min(100,Math.round((steps/10000)*100));
+  $("waterBar").style.width=wPct+"%";
+  $("waterBar").className=water>=15?"done":"";
+  $("stepsBar").style.width=sPct+"%";
+  $("stepsBar").className=steps>=10000?"done":"";
+  const doneCount=(h.walk?1:0)+(water>=15?1:0)+(steps>=10000?1:0);
+  $("habitBadge").textContent=`${doneCount}/3 Done`;
+  $("habitBadge").className="badge "+(doneCount===3?"ok":"");
+}
+
+function updateHabits(patch){
+  const r=rec();
+  r.habits=Object.assign({walk:false,walkMin:"",water:0,steps:0},r.habits||{},patch);
+  renderHabits();
+  save();
+}
+
+function parseTarget(target){
+  const sets=Math.max(1,parseInt(target,10)||1);
+  const m=target.match(/×\s*(\d+)(?:\s*[–-]\s*(\d+))?/);
+  return {sets,lo:m?+m[1]:1,hi:m?+(m[2]||m[1]):1};
+}
+
+function resetStreak(before){
+  const keys=Object.keys(log).filter(k=>k<=before).sort().reverse();
+  let streak=0;
+  for(const k of keys){
+    if(log[k]?.notWell)streak++;
+    else break;
+  }
+  return streak;
+}
+
+function advice(name,target,before){
+  const keys=Object.keys(log).filter(k=>k<before&&(log[k].ex?.[name]?.s||[]).some(has)).sort();
+  const k=keys.pop();
+  if(!k)return["Pehli baar: halke se shuru karo, aisa weight jisme 2 reps bachein.","",false];
+  const e=log[k].ex[name],s=e.s.filter(has);
+  const last=fmt(k)+": "+s.map(x=>(x[0]!==""&&x[0]!=null?x[0]+" kg":"")+(x[1]!==""&&x[1]!=null?" × "+x[1]:"")).join(", ");
+  const {lo,hi}=parseTarget(target),step=EX[name]?.[2]??0;
+  const w=Math.max(0,...s.map(x=>+x[0]||0));
+  const r=s.filter(x=>(+x[0]||0)===w&&+x[1]>0).map(x=>+x[1]);
+  const isNotWell=!!log[before]?.notWell;
+  const streak=resetStreak(before);
+
+  if(isNotWell||e.pain){
+    const stepDown=w&&step?Math.max(0,w-step):0;
+    const msg=isNotWell
+      ?`Reset mode (${streak||1}): 1 step neeche (${stepDown?stepDown+" kg":"light/halka"}) lo, form saaf rakho.`
+      :"Pichhli baar dard tha: weight mat badhao. Dard rahe to exercise chhodo.";
+    return[msg,last,true];
+  }
+
+  const prevKey=keys[keys.length-1];
+  if(prevKey&&log[k]?.notWell&&w&&step){
+    return[`Rebuild step 1: ${w} kg × ${lo} se shuru karo, next session mein +${step} kg.`,last,false];
+  }
+
+  let t;
+  if(!r.length)t=(w?w+" kg hi rakho":"Same level rakho")+" aur is baar reps/time likho.";
+  else if(Math.min(...r)>=hi)t=w&&step?"Overload: "+(w+step)+" kg × "+lo+" try karo.":"Thoda mushkil karo: reps ya seconds badhao.";
+  else if(Math.max(...r)<lo)t=w&&step?"Mat badhao: "+Math.max(0,w-step)+" kg lo, form saaf rakho.":"Itna hi rakho, dheere badhao.";
+  else t="Rep overload: "+(w?w+" kg par ":"")+hi+" reps tak pahuncho.";
+  return[t,last,false];
+}
+
+function save(){
+  try{localStorage.setItem("wlog3",JSON.stringify(log));$("msg").textContent="Saved locally.";}
+  catch(_){$("msg").textContent="Is browser mein save nahi ho pa raha.";}
+  renderCycle();summary();
+}
+
+function renderCycle(){
+  const dRec=log[day]||{};
+  const nw=!!dRec.notWell;
+  $("notWell").checked=nw;
+  $("statusBadge").textContent=nw?"Reset / Not well":"Overload mode";
+  $("statusBadge").className="badge "+(nw?"warn":"ok");
+
+  const cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate()-28);
+  const cKey=key(cutoff);
+  const recent=Object.keys(log).filter(k=>k>=cKey).sort();
+  const resets=recent.filter(k=>log[k]?.notWell).length;
+  const activeDays=recent.filter(k=>Object.values(log[k]?.ex||{}).some(e=>(e.s||[]).some(has))).length;
+  const walkDays=recent.filter(k=>log[k]?.habits?.walk).length;
+  const waterHit=recent.filter(k=>(+log[k]?.habits?.water||0)>=15).length;
+  const stepHit=recent.filter(k=>(+log[k]?.habits?.steps||0)>=10000).length;
+  $("cycleInfo").textContent=`Last 28 days: ${activeDays} sessions, ${resets} resets • Walk ${walkDays}d, Water 15+ ${waterHit}d, 10k ${stepHit}d.`;
+  $("cycleSummary").innerHTML=`<small>4-Week Window (${fmt(cKey)} – ${fmt(today)}): <b>${activeDays}</b> sessions, <b>${resets}</b> resets | Walk: <b>${walkDays}d</b>, Water 15+: <b>${waterHit}d</b>, 10k steps: <b>${stepHit}d</b>.</small>`;
+}
+
+function build(){
+  const plan=planFor(day);
+  $("plan").value=plan;
+  renderHabits();
+  $("list").innerHTML=PLANS[plan].length?"":"<section>Aaj rest. Halki walk aur achhi neend.</section>";
+  PLANS[plan].forEach(([n,t])=>{
+    const e=log[day]?.ex?.[n]||{},[tip,last,warn]=advice(n,t,day),{sets}=parseTarget(t);
+    const unit=/min/.test(t)?"min":/sec/.test(t)?"sec":"reps";
+    const c=document.createElement("section");
+    c.innerHTML=`<h3>${n}</h3><small>Target ${t} • rest ${unit==="reps"?"60–120 sec":"60 sec"}${last?"<br>Pichhla "+last:""}</small><div class="tip ${warn?"pain":""}">${tip}</div>`+
+      [...Array(sets)].map((_,i)=>`<div class="set"><small>Set ${i+1}</small><input type="number" min="0" step="any" inputmode="decimal" placeholder="kg" aria-label="kg" value="${e.s?.[i]?.[0]??""}"><input type="number" min="0" inputmode="numeric" placeholder="${unit}" aria-label="${unit}" value="${e.s?.[i]?.[1]??""}"></div>`).join("")+
+      `<details><summary>Kaise karein + dhyan</summary><p>${EX[n][0]}.</p><p><b>Dhyan:</b> ${EX[n][1]}.</p><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n+" proper form")}" target="_blank" rel="noopener">Video demo dekhein (YouTube)</a></details><label><input type="checkbox" ${e.pain?"checked":""}> Dard hua</label>`;
+    c.addEventListener("change",()=>{
+      const v=[...c.querySelectorAll("input[type=number]")].map(x=>x.value);
+      rec().ex[n]={s:v.filter((_,i)=>!(i%2)).map((w,i)=>[w,v[i*2+1]]),pain:c.querySelector("[type=checkbox]").checked};
+      save();
+    });
+    $("list").appendChild(c);
+  });
+  renderCycle();summary();
+}
+
+const rows=()=>{
+  const out=[];
+  Object.keys(log).sort().forEach(k=>Object.entries(log[k].ex||{}).forEach(([n,e])=>(e.s||[]).forEach((s,i)=>{
+    if(!has(s))return;
+    const kg=+s[0]||0,reps=+s[1]||0,vol=(kg>0&&reps>0)?kg*reps:0;
+    out.push([fmt(k),wd(k),log[k].plan,n,i+1,kg||"",reps||"",vol||"",e.pain?"Haan":"",log[k].notWell?"Reset":""]);
+  })));
+  return out;
+};
+function habitRows(){
+  return Object.keys(log).sort().filter(k=>log[k]?.habits&&(log[k].habits.walk||+log[k].habits.water>0||+log[k].habits.steps>0)).map(k=>{
+    const h=log[k].habits;
+    return [fmt(k),wd(k),h.walk?"Haan":"Nahi",h.walkMin||"",+h.water||0,(+h.water||0)>=15?"Done":"",+h.steps||0,(+h.steps||0)>=10000?"Done":""];
+  });
+}
+function totals(){
+  const t={};
+  Object.keys(log).sort().forEach(k=>{
+    const h=log[k]?.habits||{};
+    const hasHabit=h.walk||+h.water>0||+h.steps>0;
+    const hasSet=Object.values(log[k]?.ex||{}).some(e=>(e.s||[]).some(has));
+    if(!hasHabit&&!hasSet)return;
+    const dk=fmt(k);
+    t[dk]=[dk,wd(k),log[k].plan||planFor(k),new Set,0,0,log[k].notWell?"Reset":"",h];
+  });
+  rows().forEach(r=>{
+    const x=t[r[0]];
+    if(x){x[3].add(r[3]);x[4]++;x[5]+=+r[7]||0;}
+  });
+  return Object.values(t).map(x=>{
+    const h=x[7]||{};
+    return[x[0],x[1],x[2],x[3].size,x[4],x[5],x[6]||"",h.walk?"Haan":"",+h.water||0,+h.steps||0];
+  });
+}
+function summary(){
+  const data=totals().reverse().slice(0,14);
+  $("sum").innerHTML=data.length?data.map(x=>{
+    const hab=[];
+    if(x[7]==="Haan")hab.push("Walk ✓");
+    if(x[8]>0)hab.push(`Water ${x[8]}/15`);
+    if(x[9]>0)hab.push(`Steps ${x[9]}`);
+    return `<p>${x[1]} ${x[0]} ${x[6]?`<span class="badge warn">${x[6]}</span>`:""}<br><small>${x[2]}: ${x[3]} exercise, ${x[4]} sets, volume ${x[5]} kg${hab.length?" • "+hab.join(" | "):""}</small></p>`;
+  }).join(""):"<small>Abhi koi logged set nahi hai.</small>";
+}
+function downloadBlob(filename,blob){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function exportData(){
+  const next=Object.entries(PLANS).flatMap(([p,l])=>l.map(([n,t])=>{const[a,last]=advice(n,t,"9999");return[p,n,t,last,a,EX[n][0],EX[n][1]];}));
+  const sheets=[
+    ["Summary",[["Date","Day","Plan","Exercises","Sets","Volume kg","Mode","Morning Walk","Water (glasses)","Steps"],...totals()]],
+    ["Sets",[["Date","Day","Plan","Exercise","Set","Kg","Reps","Volume","Dard","Mode"],...rows()]],
+    ["Daily Targets",[["Date","Day","Morning Walk","Walk Min","Water Glasses","Water Goal","Steps","10k Goal"],...habitRows()]],
+    ["Plan aur suggestion",[["Plan","Exercise","Target","Pichhla","Agli baar","Kaise","Dhyan"],...next]]
+  ];
+  if(window.XLSX){
+    const wb=XLSX.utils.book_new();
+    sheets.forEach(([n,d])=>{
+      const ws=XLSX.utils.aoa_to_sheet(d);
+      ws["!cols"]=d[0].map((_,i)=>({wch:Math.min(55,Math.max(...d.map(r=>String(r[i]??"").length))+2)}));
+      XLSX.utils.book_append_sheet(wb,ws,n);
+    });
+    downloadBlob("workout-"+fmt(today)+".xlsx",new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    $("msg").textContent="Excel file download ho gayi.";
+    return;
+  }
+  const csv=sheets[0][1].map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  downloadBlob("workout-"+fmt(today)+".csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  $("msg").textContent="Offline CSV download ho gayi.";
+}
+
+let timerId=null,rem=0;
+function renderTimer(){const m=String(Math.floor(rem/60)).padStart(2,"0"),s=String(rem%60).padStart(2,"0");$("tval").textContent=m+":"+s;}
+function startTimer(sec){clearInterval(timerId);rem=sec;renderTimer();timerId=setInterval(()=>{rem--;renderTimer();if(rem<=0){clearInterval(timerId);$("msg").textContent="Rest complete!";}},1000);}
+
+for(let i=0;i<7;i++){const k=key(new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7+i));$("day").add(new Option(wd(k)+(k===today?" (aaj)":""),k));}
+Object.keys(PLANS).forEach(n=>$("plan").add(new Option(n,n)));
+$("day").value=today;
+$("day").onchange=e=>{day=e.target.value;build();};
+$("plan").onchange=e=>{rec().plan=e.target.value;save();build();};
+$("notWell").onchange=e=>{rec().notWell=e.target.checked;save();build();};
+
+$("mWalk").onchange=e=>updateHabits({walk:e.target.checked});
+$("mWalkMin").onchange=e=>updateHabits({walkMin:e.target.value,walk:e.target.value>0?true:$("mWalk").checked});
+$("water").onchange=e=>updateHabits({water:Math.max(0,+e.target.value||0)});
+$("wMinus").onclick=()=>updateHabits({water:Math.max(0,(+getHabits(day).water||0)-1)});
+$("wPlus").onclick=()=>updateHabits({water:(+getHabits(day).water||0)+1});
+$("steps").onchange=e=>updateHabits({steps:Math.max(0,+e.target.value||0)});
+$("sPlus1k").onclick=()=>updateHabits({steps:(+getHabits(day).steps||0)+1000});
+
+$("xl").onclick=exportData;
+$("expJson").onclick=()=>{downloadBlob("workout-backup-"+today+".json",new Blob([JSON.stringify(log,null,2)],{type:"application/json"}));$("msg").textContent="JSON backup download ho gaya.";};
+$("impMerge").onclick=()=>{importMode="merge";$("impFile").click();};
+$("impReplace").onclick=()=>{importMode="replace";$("impFile").click();};
+$("impFile").onchange=async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  try{
+    const parsed=JSON.parse(await f.text());
+    if(typeof parsed!=="object"||Array.isArray(parsed))throw new Error();
+    log=importMode==="replace"?parsed:Object.assign({},log,parsed);
+    save();build();$("msg").textContent=`JSON ${importMode} ho gaya.`;
+  }catch(_){$("msg").textContent="Invalid JSON file.";}
+  e.target.value="";
+};
+$("clearDay").onclick=()=>{delete log[day];save();build();$("msg").textContent=fmt(day)+" ka log reset ho gaya.";};
+$("t60").onclick=()=>startTimer(60);$("t90").onclick=()=>startTimer(90);$("tstop").onclick=()=>{clearInterval(timerId);rem=0;renderTimer();};
+
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").hidden=false;});
+$("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").hidden=true;};
+
+if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
+  const sw=`self.addEventListener("install",e=>e.waitUntil(caches.open("wc-v2").then(c=>c.addAll(["./"]))));self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:"text/javascript"}))).catch(()=>{});
+}
+build();
+</script>
+</body>
+</html>
