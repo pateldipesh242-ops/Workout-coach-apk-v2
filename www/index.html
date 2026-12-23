@@ -2,126 +2,115 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Workout Coach</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Vyayam Pro</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card2: #273549;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-dark: #16a34a;
-      --blue: #3b82f6;
-      --danger: #ef4444;
-      --border: #334155;
+      --bg: #0f172a; --card: #1e293b; --card2: #273549; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #22c55e; --accent-dark: #16a34a;
+      --blue: #3b82f6; --warn: #f59e0b; --danger: #ef4444; --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
-
-    /* Header */
+    body {
+      background: var(--bg); color: var(--text);
+      padding-top: env(safe-area-inset-top, 0);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0));
+      line-height: 1.45;
+    }
     .topbar {
       position: sticky; top: 0; z-index: 100;
-      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .brand { font-size: 18px; font-weight: 700; color: var(--accent); }
-    .lang-select {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; font-size: 13px; outline: none;
-    }
-
-    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
-
-    /* Cards */
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 16px;
-    }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-
-    /* Forms */
+    .brand { font-size: 18px; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .lang-select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 13px; outline: none; }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(34, 197, 94, 0.15); color: var(--accent); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .badge.blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border-color: rgba(59, 130, 246, 0.35); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field { margin-bottom: 12px; }
+    .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select {
+    .field-head label { margin-bottom: 0; }
+    .field input, .field select, .select-full {
       width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 15px; outline: none;
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
     }
-    .field input:focus { border-color: var(--accent); }
-
-    /* Buttons */
-    .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 10px;
-      font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    .field input:focus, .field select:focus, .select-full:focus { border-color: var(--accent); }
+    .unit-toggle { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .unit-toggle button { background: transparent; color: var(--muted); border: none; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .unit-toggle button.active { background: var(--accent); color: #052e16; }
+    .level-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .level-btn {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 6px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center;
     }
+    .level-btn.active { background: rgba(34, 197, 94, 0.18); color: var(--accent); border-color: var(--accent); }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; }
     .btn-primary { background: var(--accent); color: #052e16; }
     .btn-primary:active { background: var(--accent-dark); }
     .btn-blue { background: var(--blue); color: #fff; }
-    .btn-sm { width: auto; padding: 6px 12px; font-size: 13px; border-radius: 8px; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
-
-    /* Stats Grid */
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; text-align: center;
-    }
-    .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 17px; font-weight: 700; color: var(--accent); }
-    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* Progress Bar */
-    .progress-wrap { background: var(--bg); border-radius: 999px; height: 12px; overflow: hidden; margin: 10px 0; border: 1px solid var(--border); }
-    .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
-
-    /* Exercise & Sets */
-    .exercise-card {
-      background: var(--card2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 12px;
-    }
-    .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .ex-name { font-weight: 700; font-size: 15px; }
-    .set-row {
-      display: grid; grid-template-columns: 36px 1fr 1fr 36px 32px; gap: 6px;
-      align-items: center; margin-bottom: 8px;
-    }
-    .set-num { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; }
-    .set-row input[type="number"] {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 7px 8px; font-size: 14px; text-align: center;
-    }
-    .set-check { width: 22px; height: 22px; accent-color: var(--accent); margin: 0 auto; cursor: pointer; }
-    .del-btn {
-      background: transparent; border: none; color: var(--muted);
-      font-size: 16px; cursor: pointer; text-align: center;
-    }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { width: auto; padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row > * { flex: 1; min-width: 110px; }
+    .auth-wrap { max-width: 420px; margin: 28px auto; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .auth-tabs button { background: transparent; border: none; color: var(--muted); padding: 8px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .auth-tabs button.active { background: var(--card2); color: var(--accent); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 6px; text-align: center; }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 800; color: var(--accent); margin: 2px 0; }
+    .stat-sub { font-size: 10px; color: var(--muted); }
+    .progress-wrap { background: var(--bg); border-radius: 999px; height: 9px; overflow: hidden; margin: 6px 0 10px; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; background: var(--blue); width: 0%; transition: width 0.25s ease; }
+    .progress-bar.done { background: var(--accent); }
+    .habit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .habit-row label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+    .habit-ctrl { display: flex; align-items: center; gap: 5px; }
+    .habit-ctrl input[type="number"] { width: 72px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 13px; text-align: center; }
+    .habit-ctrl button { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .timer-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .timer-val { font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .ex-card { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .ex-name { font-size: 15px; font-weight: 700; }
+    .ex-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .ex-tip { font-size: 12px; font-weight: 700; color: #60a5fa; margin-bottom: 8px; }
+    .ex-tip.warn { color: var(--warn); }
+    .set-row { display: grid; grid-template-columns: 38px 1fr 1fr 28px; gap: 6px; align-items: center; margin-bottom: 7px; }
+    .set-num { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .set-row input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; font-size: 14px; text-align: center; }
+    .del-btn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
     .del-btn:hover { color: var(--danger); }
-
-    /* Bottom Nav */
+    details { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    summary { cursor: pointer; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+    details a { color: #60a5fa; text-decoration: none; display: inline-block; margin-top: 4px; }
+    .pain-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--warn); margin-top: 8px; cursor: pointer; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: var(--card); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 10px 0; z-index: 100;
+      display: flex; justify-content: space-around; padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0)); z-index: 100;
     }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 16px;
-    }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 12px; }
     .nav-btn.active { color: var(--accent); }
-
     .hidden { display: none !important; }
-    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: rgba(34, 197, 94, 0.15); color: var(--accent); }
+    .small-muted { font-size: 12px; color: var(--muted); }
+    .hist-item { border-bottom: 1px solid var(--border); padding: 8px 0; font-size: 13px; }
+    .hist-item:last-child { border-bottom: none; }
     .toast {
-      position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%);
-      background: var(--accent); color: #052e16; padding: 10px 18px;
-      border-radius: 999px; font-weight: 700; font-size: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 200; display: none;
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #052e16; padding: 9px 18px;
+      border-radius: 999px; font-weight: 800; font-size: 13px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45); z-index: 200; display: none;
     }
   </style>
 </head>
@@ -129,21 +118,50 @@
 
   <!-- Top Bar -->
   <div class="topbar">
-    <div class="brand" id="appTitle">💪 Workout Coach</div>
-    <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
-      <option value="en">English</option>
-      <option value="hi">हिंदी</option>
-      <option value="gu">ગુજરાતી</option>
-      <option value="mr">मराठी</option>
-    </select>
+    <div class="brand">💪 Vyayam Pro</div>
+    <div class="top-right">
+      <span id="statusBadge" class="badge hidden">Overload</span>
+      <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+        <option value="gu">ગુજરાતી</option>
+        <option value="mr">मराठी</option>
+      </select>
+    </div>
   </div>
 
   <div class="container">
 
-    <!-- START / PROFILE SCREEN -->
-    <div id="profileSection" class="card">
+    <!-- AUTH SCREEN -->
+    <div id="authSection" class="auth-wrap hidden">
+      <div class="card">
+        <div style="text-align:center; margin-bottom:14px;">
+          <div style="font-size:22px; font-weight:800; color:var(--accent);">💪 Vyayam Pro</div>
+          <div class="small-muted" data-i18n="authSub">Your Complete Workout & Diet Tracker</div>
+        </div>
+        <div class="auth-tabs">
+          <button type="button" id="tabLogin" class="active" onclick="setAuthMode('login')" data-i18n="loginBtn">Login</button>
+          <button type="button" id="tabSignup" onclick="setAuthMode('signup')" data-i18n="signupBtn">Sign Up</button>
+        </div>
+        <div class="field">
+          <label data-i18n="userIdLabel">Username or Email</label>
+          <input type="text" id="authUser" placeholder="e.g. dipesh" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label data-i18n="passLabel">Password</label>
+          <input type="password" id="authPass" placeholder="••••••" autocomplete="current-password" />
+        </div>
+        <button class="btn btn-primary" id="authSubmitBtn" onclick="handleAuth()" data-i18n="loginBtn">Login</button>
+        <div style="text-align:center; margin:12px 0;" class="small-muted">— OR —</div>
+        <button class="btn btn-outline" onclick="quickDemoLogin()" data-i18n="demoLoginBtn">⚡ Continue as Demo User</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: PROFILE -->
+    <div id="profileSection" class="card hidden">
       <div class="card-title">
-        <span data-i18n="profileTitle">Your Profile & Health Stats</span>
+        <span data-i18n="profileTitle">Profile & Health Stats</span>
+        <span class="badge blue" id="loggedUserBadge"></span>
       </div>
       <div class="field">
         <label data-i18n="nameLabel">Name</label>
@@ -162,412 +180,791 @@
           </select>
         </div>
       </div>
-      <div class="grid-2">
-        <div class="field">
-          <label data-i18n="weightLabel">Weight (kg)</label>
-          <input type="number" step="0.1" id="pWeight" placeholder="80" />
+      <div class="field">
+        <label data-i18n="levelLabel">Fitness Level</label>
+        <div class="level-group" style="margin-top:4px;">
+          <button type="button" id="lvlBeginner" class="level-btn" onclick="setLevel('Beginner')" data-i18n="lvlBeginner">Beginner</button>
+          <button type="button" id="lvlIntermediate" class="level-btn active" onclick="setLevel('Intermediate')" data-i18n="lvlIntermediate">Intermediate</button>
+          <button type="button" id="lvlPro" class="level-btn" onclick="setLevel('Pro')" data-i18n="lvlPro">Pro</button>
         </div>
-        <div class="field">
-          <label data-i18n="heightLabel">Height (cm)</label>
-          <input type="number" step="0.1" id="pHeight" placeholder="170" />
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label data-i18n="weightLabel">Weight</label>
+          <div class="unit-toggle">
+            <button type="button" id="wUnitKg" class="active" onclick="setWeightUnit('kg')">kg</button>
+            <button type="button" id="wUnitLbs" onclick="setWeightUnit('lbs')">lbs</button>
+          </div>
+        </div>
+        <input type="number" step="0.1" id="pWeight" placeholder="80" />
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label data-i18n="heightLabel">Height</label>
+          <div class="unit-toggle">
+            <button type="button" id="hUnitCm" class="active" onclick="setHeightUnit('cm')">cm</button>
+            <button type="button" id="hUnitFt" onclick="setHeightUnit('ft')">ft / in</button>
+          </div>
+        </div>
+        <div id="heightCmWrap"><input type="number" step="0.1" id="pHeightCm" placeholder="170" /></div>
+        <div id="heightFtWrap" class="grid-2 hidden">
+          <input type="number" id="pHeightFt" placeholder="5 ft" />
+          <input type="number" step="0.1" id="pHeightIn" placeholder="7 in" />
         </div>
       </div>
       <button class="btn btn-primary" onclick="saveProfile()" data-i18n="calcBtn">Calculate & Save</button>
+      <button class="btn btn-danger" style="margin-top:10px;" onclick="logoutUser()" data-i18n="logoutBtn">Logout</button>
     </div>
 
-    <!-- MAIN DASHBOARD (TODAY) -->
+    <!-- TAB 2: TODAY -->
     <div id="todaySection" class="hidden">
-
-      <!-- Greeting & Calculated Stats -->
       <div class="card">
         <div class="card-title">
           <span id="greetingText">Today</span>
-          <span class="badge" id="todayDateBadge"></span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge" id="levelBadge">Intermediate</span>
+            <span class="badge blue" id="todayDateBadge"></span>
+          </div>
         </div>
         <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">BMI</div>
-            <div class="stat-val" id="valBMI">--</div>
-            <div class="stat-sub" id="catBMI">--</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">BMR</div>
-            <div class="stat-val" id="valBMR">--</div>
-            <div class="stat-sub" data-i18n="kcalDay">kcal/day</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label" data-i18n="proteinReq">Protein/Day</div>
-            <div class="stat-val" id="valProtein">--</div>
-            <div class="stat-sub">g / day</div>
-          </div>
+          <div class="stat-box"><div class="stat-label">BMI</div><div class="stat-val" id="valBMI">--</div><div class="stat-sub" id="catBMI">--</div></div>
+          <div class="stat-box"><div class="stat-label">BMR</div><div class="stat-val" id="valBMR">--</div><div class="stat-sub" data-i18n="kcalDay">kcal/day</div></div>
+          <div class="stat-box"><div class="stat-label" data-i18n="proteinReq">Protein/Day</div><div class="stat-val" id="valProtein">--</div><div class="stat-sub">g / day</div></div>
         </div>
       </div>
 
-      <!-- Daily Diet Target Tracker -->
       <div class="card">
-        <div class="card-title">
-          <span data-i18n="dietTargetTitle">Today's Diet Target</span>
-          <span class="badge" id="dietStatusBadge">0%</span>
+        <div class="field" style="margin-bottom: 10px;">
+          <label data-i18n="splitLabel">Workout Split Program</label>
+          <select id="splitSelect" class="select-full"></select>
         </div>
-        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">
-          <span data-i18n="completedLabel">Completed:</span>
-          <strong style="color: var(--text);" id="dietCompletedText">0g / 0g</strong>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <select id="daySelect" class="select-full" aria-label="Day"></select>
+          <select id="planSelect" class="select-full" aria-label="Plan"></select>
         </div>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="dietProgressBar"></div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="notWell" />
+          <span data-i18n="notWellLabel">Not well / Recovery reset (1 step down)</span>
+        </label>
+        <div class="small-muted" id="cycleInfo" style="margin-top:6px;">4-week cycle tracker active.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span data-i18n="dailyTargetsTitle">Daily Targets & Diet</span><span class="badge" id="habitBadge">0/4 Done</span></div>
+        <div class="habit-row">
+          <label><span data-i18n="proteinTargetLabel">Protein:</span> <strong id="dietCompletedText" style="color:var(--accent)">0g / 0g</strong></label>
+          <div class="habit-ctrl"><input type="number" id="dietInput" placeholder="g" /><button type="button" onclick="submitDietTarget()" data-i18n="saveShort">Save</button></div>
         </div>
-        <div class="grid-2" style="margin-top: 12px;">
-          <div class="field" style="margin-bottom: 0;">
-            <label data-i18n="enterProteinLabel">Today's Protein (g)</label>
-            <input type="number" id="dietInput" placeholder="e.g. 60" />
-          </div>
-          <div style="display: flex; align-items: flex-end;">
-            <button class="btn btn-primary" onclick="submitDietTarget()" data-i18n="submitBtn">Submit Target</button>
-          </div>
+        <div class="progress-wrap"><div class="progress-bar" id="dietProgressBar"></div></div>
+        <div class="habit-row" style="margin-top:8px;">
+          <label><input type="checkbox" id="mWalk" /> <span data-i18n="walkLabel">Morning Walk</span></label>
+          <div class="habit-ctrl"><input type="number" id="mWalkMin" min="0" placeholder="min" /><span class="small-muted">min</span></div>
+        </div>
+        <div class="habit-row" style="margin-top:8px;">
+          <label data-i18n="waterLabel">Water (Target: 15 glasses)</label>
+          <div class="habit-ctrl"><button type="button" id="wMinus">-</button><input type="number" id="water" min="0" max="50" value="0" /><button type="button" id="wPlus">+</button></div>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="waterBar"></div></div>
+        <div class="habit-row">
+          <label data-i18n="stepsLabel">Steps (Target: 10,000)</label>
+          <div class="habit-ctrl"><input type="number" id="steps" min="0" step="500" placeholder="0" /><button type="button" id="sPlus1k">+1k</button></div>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:0;"><div class="progress-bar" id="stepsBar"></div></div>
+      </div>
+
+      <div class="card timer-box">
+        <div><div class="small-muted" data-i18n="restTimer">Rest Timer</div><div class="timer-val" id="tval">01:30</div></div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" id="t60">60s</button>
+          <button class="btn btn-outline btn-sm" id="t90">90s</button>
+          <button class="btn btn-danger btn-sm" id="tstop">Stop</button>
         </div>
       </div>
 
-      <!-- Today's Workout Section -->
       <div class="card">
-        <div class="card-title">
-          <span data-i18n="todayWorkoutTitle">Today's Workout</span>
-        </div>
-
+        <div class="card-title"><span data-i18n="todayWorkoutTitle">Today's Workout</span><span class="small-muted" id="workoutUnitHint">kg</span></div>
+        <div class="small-muted" style="margin-bottom:10px;" data-i18n="warmupNote">Start with a 5–10 minute warm-up. Stop immediately if you feel sharp pain or dizziness.</div>
         <div id="exerciseList"></div>
-
-        <!-- Add New Exercise -->
-        <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <input type="text" id="newExName" placeholder="Exercise name..." style="flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:14px;" />
-          <button class="btn btn-blue btn-sm" onclick="addExercise()" data-i18n="addExBtn">+ Add</button>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <input type="text" id="newExName" placeholder="Add custom exercise..." style="flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:14px;" />
+          <button class="btn btn-blue btn-sm" onclick="addCustomExercise()" data-i18n="addExBtn">+ Add</button>
         </div>
       </div>
-
     </div>
+
+    <!-- TAB 3: SUMMARY & BACKUP -->
+    <div id="historySection" class="hidden">
+      <div class="card">
+        <div class="card-title" data-i18n="summaryTitle">4-Week Check-In & History</div>
+        <div id="cycleSummary" class="small-muted" style="margin-bottom:12px;"></div>
+        <div id="sum"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" data-i18n="backupTitle">Export & Backup</div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="xl">Excel / CSV</button>
+          <button class="btn btn-blue btn-sm" id="expJson">Backup JSON</button>
+          <button class="btn btn-outline btn-sm" id="impMerge">Merge JSON</button>
+          <button class="btn btn-outline btn-sm" id="impReplace">Replace JSON</button>
+          <button class="btn btn-danger btn-sm" id="clearDay">Reset Day</button>
+        </div>
+        <input type="file" id="impFile" accept="application/json" hidden />
+        <div id="msg" class="small-muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
   </div>
 
   <!-- Bottom Navigation -->
-  <div class="bottom-nav" id="bottomNav">
+  <div class="bottom-nav hidden" id="bottomNav">
     <button class="nav-btn active" id="navToday" onclick="switchTab('today')" data-i18n="todayTab">🏋️ Today</button>
+    <button class="nav-btn" id="navHistory" onclick="switchTab('history')" data-i18n="historyTab">📊 Summary</button>
     <button class="nav-btn" id="navProfile" onclick="switchTab('profile')" data-i18n="profileTab">👤 Profile</button>
   </div>
 
   <div class="toast" id="toast">Saved!</div>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script>
-    // 4-Language Translations
     const i18n = {
       en: {
-        profileTitle: "Your Profile & Health Stats",
-        nameLabel: "Name",
-        ageLabel: "Age (Years)",
-        genderLabel: "Gender",
-        male: "Male",
-        female: "Female",
-        weightLabel: "Weight (kg)",
-        heightLabel: "Height (cm)",
-        calcBtn: "Calculate & Save",
-        kcalDay: "kcal/day",
-        proteinReq: "Protein/Day",
-        dietTargetTitle: "Today's Diet Target",
-        completedLabel: "Completed:",
-        enterProteinLabel: "Today's Protein (g)",
-        submitBtn: "Submit Target",
-        todayWorkoutTitle: "Today's Workout",
-        addExBtn: "+ Add",
-        addSetBtn: "+ Add Set",
-        todayTab: "🏋️ Today",
-        profileTab: "👤 Profile",
-        todayWord: "Today",
-        kgPlaceholder: "kg",
-        repsPlaceholder: "Reps",
-        savedMsg: "Saved!",
-        targetSubmitted: "Today's target updated!",
-        fillAll: "Please fill Age, Weight & Height"
+        authSub: "Your Complete Workout & Diet Tracker", loginBtn: "Login", signupBtn: "Sign Up",
+        userIdLabel: "Username or Email", passLabel: "Password", demoLoginBtn: "⚡ Continue as Demo User", logoutBtn: "Logout",
+        profileTitle: "Profile & Health Stats", nameLabel: "Name", ageLabel: "Age (Years)", genderLabel: "Gender",
+        male: "Male", female: "Female", levelLabel: "Fitness Level",
+        lvlBeginner: "Beginner", lvlIntermediate: "Intermediate", lvlPro: "Pro",
+        weightLabel: "Weight", heightLabel: "Height", calcBtn: "Calculate & Save",
+        kcalDay: "kcal/day", proteinReq: "Protein/Day", splitLabel: "Workout Split Program",
+        notWellLabel: "Not well / Recovery reset (1 step down)", dailyTargetsTitle: "Daily Targets & Diet",
+        proteinTargetLabel: "Protein:", saveShort: "Save", walkLabel: "Morning Walk",
+        waterLabel: "Water (Target: 15 glasses)", stepsLabel: "Steps (Target: 10,000)", restTimer: "Rest Timer",
+        todayWorkoutTitle: "Today's Workout", warmupNote: "Start with a 5–10 minute warm-up. Stop immediately if you feel sharp pain or dizziness.",
+        addExBtn: "+ Add", addSetBtn: "+ Add Set", summaryTitle: "4-Week Check-In & History",
+        backupTitle: "Export & Backup", todayTab: "🏋️ Today", historyTab: "📊 Summary", profileTab: "👤 Profile",
+        todayWord: "Today", savedMsg: "Saved!", fillAll: "Please enter your Age, Weight, and Height.",
+        howTo: "How to Perform + Tips + Video Demo", painLabel: "Felt pain"
       },
       hi: {
-        profileTitle: "आपकी प्रोफ़ाइल और हेल्थ स्टैट्स",
-        nameLabel: "नाम",
-        ageLabel: "उम्र (साल)",
-        genderLabel: "लिंग",
-        male: "पुरुष",
-        female: "महिला",
-        weightLabel: "वज़न (kg)",
-        heightLabel: "ऊंचाई (cm)",
-        calcBtn: "कैलकुलेट और सेव करें",
-        kcalDay: "kcal/दिन",
-        proteinReq: "प्रोटीन/दिन",
-        dietTargetTitle: "आज का डाइट टारगेट",
-        completedLabel: "पूरा हुआ:",
-        enterProteinLabel: "आज का प्रोटीन (g)",
-        submitBtn: "सबमिट करें",
-        todayWorkoutTitle: "आज का वर्कआउट",
-        addExBtn: "+ जोड़ें",
-        addSetBtn: "+ सेट जोड़ें",
-        todayTab: "🏋️ Today",
-        profileTab: "👤 प्रोफ़ाइल",
-        todayWord: "Today",
-        kgPlaceholder: "kg",
-        repsPlaceholder: "रेप्स",
-        savedMsg: "सेव हो गया!",
-        targetSubmitted: "डाइट टारगेट सबमिट हो गया!",
-        fillAll: "कृपया उम्र, वज़न और ऊंचाई भरें"
+        authSub: "आपका पूरा वर्कआउट और डाइट ट्रैकर", loginBtn: "लॉग इन", signupBtn: "साइन अप",
+        userIdLabel: "यूज़रनेम या ईमेल", passLabel: "पासवर्ड", demoLoginBtn: "⚡ डेमो यूज़र के रूप में शुरू करें", logoutBtn: "लॉग आउट",
+        profileTitle: "प्रोफ़ाइल और हेल्थ स्टैट्स", nameLabel: "नाम", ageLabel: "उम्र (साल)", genderLabel: "लिंग",
+        male: "पुरुष", female: "महिला", levelLabel: "फ़िटनेस लेवल",
+        lvlBeginner: "बिगिनर", lvlIntermediate: "इंटरमीडिएट", lvlPro: "प्रो",
+        weightLabel: "वज़न", heightLabel: "ऊंचाई", calcBtn: "कैलकुलेट और सेव करें",
+        kcalDay: "kcal/दिन", proteinReq: "प्रोटीन/दिन", splitLabel: "वर्कआउट स्प्लिट प्रोग्राम",
+        notWellLabel: "तबीयत ठीक नहीं / रिकवरी रीसेट (1 स्टेप नीचे)", dailyTargetsTitle: "डेली टारगेट्स और डाइट",
+        proteinTargetLabel: "प्रोटीन:", saveShort: "सेव", walkLabel: "मॉर्निंग वॉक",
+        waterLabel: "पानी (टारगेट: 15 ग्लास)", stepsLabel: "कदम (टारगेट: 10,000)", restTimer: "रेस्ट टाइमर",
+        todayWorkoutTitle: "आज का वर्कआउट", warmupNote: "पहले 5–10 मिनट वार्म-अप करें। तेज दर्द या चक्कर आने पर तुरंत रुकें।",
+        addExBtn: "+ जोड़ें", addSetBtn: "+ सेट जोड़ें", summaryTitle: "4-वीक चेक-इन और हिस्ट्री",
+        backupTitle: "एक्सपोर्ट और बैकअप", todayTab: "🏋️ Today", historyTab: "📊 समरी", profileTab: "👤 प्रोफ़ाइल",
+        todayWord: "Today", savedMsg: "सेव हो गया!", fillAll: "कृपया उम्र, वज़न और ऊंचाई भरें।",
+        howTo: "कैसे करें + ध्यान + वीडियो डेमो", painLabel: "दर्द हुआ"
       },
       gu: {
-        profileTitle: "તમારી પ્રોફાઇલ અને હેલ્થ સ્ટેટ્સ",
-        nameLabel: "નામ",
-        ageLabel: "ઉંમર (વર્ષ)",
-        genderLabel: "જાતિ",
-        male: "પુરુષ",
-        female: "સ્ત્રી",
-        weightLabel: "વજન (kg)",
-        heightLabel: "ઊંચાઈ (cm)",
-        calcBtn: "ગણતરી કરો અને સેવ કરો",
-        kcalDay: "kcal/દિવસ",
-        proteinReq: "પ્રોટીન/દિવસ",
-        dietTargetTitle: "આજનો ડાયટ ટાર્ગેટ",
-        completedLabel: "પૂર્ણ થયું:",
-        enterProteinLabel: "આજનું પ્રોટીન (g)",
-        submitBtn: "સબમિટ કરો",
-        todayWorkoutTitle: "આજનું વર્કઆઉટ",
-        addExBtn: "+ ઉમેરો",
-        addSetBtn: "+ સેટ ઉમેરો",
-        todayTab: "🏋️ Today",
-        profileTab: "👤 પ્રોફાઇલ",
-        todayWord: "Today",
-        kgPlaceholder: "kg",
-        repsPlaceholder: "રેપ્સ",
-        savedMsg: "સેવ થઈ ગયું!",
-        targetSubmitted: "ડાયટ ટાર્ગેટ સબમિટ થઈ ગયો!",
-        fillAll: "કૃપા કરીને ઉંમર, વજન અને ઊંચાઈ ભરો"
+        authSub: "તમારું સંપૂર્ણ વર્કઆઉટ અને ડાયટ ટ્રેકર", loginBtn: "લોગ ઇન", signupBtn: "સાઇન અપ",
+        userIdLabel: "યુઝરનેમ અથવા ઇમેઇલ", passLabel: "પાસવર્ડ", demoLoginBtn: "⚡ ડેમો યુઝર તરીકે ચાલુ રાખો", logoutBtn: "લોગ આઉટ",
+        profileTitle: "પ્રોફાઇલ અને હેલ્થ સ્ટેટ્સ", nameLabel: "નામ", ageLabel: "ઉંમર (વર્ષ)", genderLabel: "જાતિ",
+        male: "પુરુષ", female: "સ્ત્રી", levelLabel: "ફિટનેસ લેવલ",
+        lvlBeginner: "બિગિનર", lvlIntermediate: "ઇન્ટરમીડિયેટ", lvlPro: "પ્રો",
+        weightLabel: "વજન", heightLabel: "ઊંચાઈ", calcBtn: "ગણતરી કરો અને સેવ કરો",
+        kcalDay: "kcal/દિવસ", proteinReq: "પ્રોટીન/દિવસ", splitLabel: "વર્કઆઉટ સ્પ્લિટ પ્રોગ્રામ",
+        notWellLabel: "તબિયત ઠીક નથી / રિકવરી રીસેટ", dailyTargetsTitle: "ડેલી ટાર્ગેટ્સ અને ડાયટ",
+        proteinTargetLabel: "પ્રોટીન:", saveShort: "સેવ", walkLabel: "મોર્નિંગ વોક",
+        waterLabel: "પાણી (ટાર્ગેટ: 15 ગ્લાસ)", stepsLabel: "પગલાં (ટાર્ગેટ: 10,000)", restTimer: "રેસ્ટ ટાઈમર",
+        todayWorkoutTitle: "આજનું વર્કઆઉટ", warmupNote: "પહેલા 5–10 મિનિટ વોર્મ-અપ કરો. દુખાવો કે ચક્કર આવે તો તરત અટકી જાઓ.",
+        addExBtn: "+ ઉમેરો", addSetBtn: "+ સેટ ઉમેરો", summaryTitle: "4-વીક ચેક-ઇન અને હિસ્ટ્રી",
+        backupTitle: "એક્સપોર્ટ અને બેકઅપ", todayTab: "🏋️ Today", historyTab: "📊 સમરી", profileTab: "👤 પ્રોફાઇલ",
+        todayWord: "Today", savedMsg: "સેવ થઈ ગયું!", fillAll: "કૃપા કરીને ઉંમર, વજન અને ઊંચાઈ ભરો.",
+        howTo: "કેવી રીતે કરવું + ધ્યાન + વિડિયો ડેમો", painLabel: "દુખાવો થયો"
       },
       mr: {
-        profileTitle: "तुमची प्रोफाइल आणि हेल्थ स्टॅट्स",
-        nameLabel: "नाव",
-        ageLabel: "वय (वर्षे)",
-        genderLabel: "लिंग",
-        male: "पुरुष",
-        female: "स्त्री",
-        weightLabel: "वजन (kg)",
-        heightLabel: "उंची (cm)",
-        calcBtn: "मोजा आणि सेव्ह करा",
-        kcalDay: "kcal/दिवस",
-        proteinReq: "प्रोटीन/दिवस",
-        dietTargetTitle: "आजचे डाएट टार्गेट",
-        completedLabel: "पूर्ण झाले:",
-        enterProteinLabel: "आजचे प्रोटीन (g)",
-        submitBtn: "सबमिट करा",
-        todayWorkoutTitle: "आजचा वर्कआउट",
-        addExBtn: "+ जोडा",
-        addSetBtn: "+ सेट जोडा",
-        todayTab: "🏋️ Today",
-        profileTab: "👤 प्रोफाइल",
-        todayWord: "Today",
-        kgPlaceholder: "kg",
-        repsPlaceholder: "रेप्स",
-        savedMsg: "सेव्ह झाले!",
-        targetSubmitted: "डाएट टार्गेट सबमिट झाले!",
-        fillAll: "कृपया वय, वजन आणि उंची भरा"
+        authSub: "तुमचे संपूर्ण वर्कआउट आणि डाएट ट्रॅकर", loginBtn: "लॉग इन", signupBtn: "साइन अप",
+        userIdLabel: "युजरनेम किंवा ईमेल", passLabel: "पासवर्ड", demoLoginBtn: "⚡ डेमो युजर म्हणून सुरू करा", logoutBtn: "लॉग आउट",
+        profileTitle: "प्रोफाइल आणि हेल्थ स्टॅट्स", nameLabel: "नाव", ageLabel: "वय (वर्षे)", genderLabel: "लिंग",
+        male: "पुरुष", female: "स्त्री", levelLabel: "फिटनेस लेव्हल",
+        lvlBeginner: "बिगिनर", lvlIntermediate: "इंटरमीडिएट", lvlPro: "प्रो",
+        weightLabel: "वजन", heightLabel: "उंची", calcBtn: "मोजा आणि सेव्ह करा",
+        kcalDay: "kcal/दिवस", proteinReq: "प्रोटीन/दिवस", splitLabel: "वर्कआउट स्प्लिट प्रोग्राम",
+        notWellLabel: "बरे वाटत नाही / रिकव्हरी रिसेट", dailyTargetsTitle: "डेली टार्गेट्स आणि डाएट",
+        proteinTargetLabel: "प्रोटीन:", saveShort: "सेव्ह", walkLabel: "मॉर्निंग वॉक",
+        waterLabel: "पाणी (टार्गेट: 15 ग्लास)", stepsLabel: "पावले (टार्गेट: 10,000)", restTimer: "रेस्ट टायमर",
+        todayWorkoutTitle: "आजचा वर्कआउट", warmupNote: "आधी 5–10 मिनिटे वॉर्म-अप करा. तीव्र वेदना किंवा चक्कर आल्यास लगेच थांबा.",
+        addExBtn: "+ जोडा", addSetBtn: "+ सेट जोडा", summaryTitle: "4-वीक चेक-इन आणि हिस्ट्री",
+        backupTitle: "एक्सपोर्ट आणि बॅकअप", todayTab: "🏋️ Today", historyTab: "📊 समरी", profileTab: "👤 प्रोफाइल",
+        todayWord: "Today", savedMsg: "सेव्ह झाले!", fillAll: "कृपया वय, वजन आणि उंची भरा.",
+        howTo: "कसे करावे + काळजी + व्हिडिओ डेमो", painLabel: "दुखले"
       }
     };
 
-    const todayKey = new Date().toISOString().split('T')[0];
-    let currentLang = localStorage.getItem('wc_lang') || 'en';
-    let profile = JSON.parse(localStorage.getItem('wc_profile') || 'null');
-    let dietLog = JSON.parse(localStorage.getItem('wc_diet_' + todayKey) || '{"protein":0}');
-    let exercises = JSON.parse(localStorage.getItem('wc_ex_' + todayKey) || 'null') || [
-      { id: 1, name: "Push-ups", sets: [{ kg: 0, reps: 15, done: false }, { kg: 0, reps: 15, done: false }] },
-      { id: 2, name: "Barbell Squats", sets: [{ kg: 40, reps: 12, done: false }, { kg: 40, reps: 12, done: false }] }
-    ];
+    const EX = {
+      "Lat Pulldown": ["Chhati upar rakhein, bar ko upper chest tak laayein, kohni neeche", "Gardan ke peeche mat laayein, body mat jhulaayein", 5],
+      "Seated Cable Row": ["Kamar seedhi rakhein, handle pet tak laayein aur shoulder blades dabaayein", "Kamar gol ya aage-peeche mat karein", 5],
+      "High-to-Low Cable Row": ["Pulley upar rakhein, kohni pasli tak kheenchein", "Dhad mat ghumaayein", 2.5],
+      "Shoulder Press": ["Kaan ke level se upar press karein", "Kamar arch mat karein", 2],
+      "Lateral Raise": ["Kohni halki mudi rakhein, kandhe ke level tak uthaayein", "Jhatka aur shrug mat karein", 1],
+      "Face Pull": ["Rope maathe ki taraf laayein, sire kaano tak kholein", "Peeche mat jhukein", 2.5],
+      "Biceps Curl": ["Kohni body ke paas rakhein, upar squeeze karein", "Body mat jhulaayein", 1],
+      "Hammer Curl": ["Hatheli andar ki taraf rakhkar curl karein", "Kohni aage mat bhagaayein", 1],
+      "Chest Press": ["Handle chhati ke level par rakhein, seedha aage press karein", "Kohni 90° se zyada bahar na le jaayein", 5],
+      "Barbell Bench Press": ["Pair zameen par tikayein, bar mid-chest par laayein aur upar press karein", "Kohni 45° angle par rakhein, spotter use karein", 2.5],
+      "Pec Fly": ["Halki mudi kohni ke saath haath saamne milaayein", "Zyada peeche stretch mat karein", 2.5],
+      "Triceps Pushdown": ["Kohni fix rakhein, neeche poora seedha karein", "Kandhe se push mat karein", 2.5],
+      "Overhead Triceps Extension": ["Weight sar ke peeche le jaayein, phir upar uthaayein", "Kamar arch aur kohni phailana nahi hai", 1],
+      "Incline DB Press": ["Bench 30–45° rakhein, chhati ke upar press karein", "Kalai seedhi rakhein, spotter saath rakhein", 2],
+      "Machine Chest Press": ["Peeth seat par tikaayein, control se press karein", "Lock par jhatka mat dein", 5],
+      "One-Arm Row": ["Haath aur ghutna bench par rakhein, kohni kamar tak laayein", "Dhad mat ghumaayein", 2],
+      "Barbell Row": ["Hips peeche, peeth seedhi, bar nabhi tak kheenchein", "Kamar gol mat hone dein", 2.5],
+      "Close-Grip Pulldown": ["Handle ko upper chest tak laayein", "Peeche zyada mat jhukein", 5],
+      "Squat or Leg Press": ["Pair shoulder-width rakhein, control se neeche jaayein", "Ghutne andar mat aane dein, safety rack use karein", 5],
+      "Barbell Squat": ["Core tight rakhein, hips peeche aur neeche parallel tak jaayein", "Ghutne andar mat mudne dein, heels zameen par rakhein", 5],
+      "Deadlift": ["Bar shins ke paas rakhein, peeth seedhi rakhkar pair se dhakka dein", "Lower back gol bilkul nahi honi chahiye", 5],
+      "Romanian Deadlift": ["Hips peeche le jaayein, bar tango ke paas rakhein", "Kamar bilkul gol mat karein", 5],
+      "Leg Curl": ["Edi ko hips ki taraf laayein", "Hips seat se mat uthaayein", 2.5],
+      "Calf Raise": ["Poora neeche stretch karein, upar 1 second rukein", "Uchhaalein mat", 5],
+      "Plank": ["Sar se edi tak seedhi line rakhein, saans lete rahein", "Kamar neeche mat girne dein", 0],
+      "Leg Press": ["Peeth seat par rakhein, control se neeche aur upar karein", "Ghutne jhatke se lock mat karein", 5],
+      "Hip Thrust": ["Edi se dhakka dein, upar hips squeeze karein", "Kamar se mat uthaayein", 5],
+      "Lunges": ["Lamba kadam rakhein, peeche ka ghutna neeche laayein", "Aage ka ghutna andar mat mudne dein", 1],
+      "Leg Extension": ["Pair seedha karein, 1 second rukein, dheere neeche laayein", "Jhatka mat dein; ghutne mein dard ho to chhod dein", 2.5],
+      "Knee Raise": ["Ghutne pet ki taraf laayein", "Body mat jhulaayein", 0],
+      "Dead Bug": ["Kamar zameen par rakhein, ulta haath-pair seedha karein", "Kamar zameen se uthne mat dein", 0],
+      "Incline Walk": ["Seedhe chalein, lambi saans lein", "Handle par latkein mat", 0],
+      "Cycling (HIIT / Steady)": ["Seat height sahi rakhein, 1 min tez aur 1 min normal chalaayein", "Ghutne bahar mat phailaayein", 0],
+      "Push-ups": ["Haath shoulder-width se thoda bahar rakhein, chest zameen ke paas laayein", "Kamar neeche mat girne dein", 0],
+      "Pull-ups": ["Shoulder-width grip lein, chin bar ke upar laayein", "Pair jhula kar jhatka mat dein", 0],
+      "Dips": ["Halka aage jhukein, kohni 90° tak neeche jaayein", "Kandhon par zyada stretch mat lein", 0],
+      "Bodyweight Squats": ["Pair shoulder-width rakhein, hips peeche aur chest upar", "Ghutne andar mat aane dein", 0],
+      "Mountain Climbers": ["Plank position mein ghutne tez chest ki taraf laayein", "Hips upar mat uthaayein", 0],
+      "Burpees": ["Squat, plank, push-up aur upar jump karein", "Landing soft rakhein", 0],
+      "Rear Delt Fly": ["Halka aage jhukein, haath side mein kholein", "Neck tight mat karein", 1],
+      "Shrugs": ["Kandhe kaano ki taraf seedha upar uthaayein", "Kandhe ghumaayein mat", 2.5],
+      "Preacher Curl": ["Arm pad par fix rakhein, poora neeche aur upar curl karein", "Jhatke se mat uthaayein", 1],
+      "Skull Crushers": ["Bar maathe ke paas laayein, kohni fix rakhkar upar karein", "Kohni bahar mat phailaayein", 2]
+    };
+
+    const P = s => s.split("|").map(x => x.split(":"));
+    const PLANS = {
+      "Upper A": P("Chest Press:3×8–10|Pec Fly:2×12|Lat Pulldown:3×8–12|Seated Cable Row:3×10–12|Shoulder Press:3×8–10|Lateral Raise:3×12–15|Biceps Curl:2×12|Triceps Pushdown:2×12"),
+      "Lower A": P("Squat or Leg Press:4×8–10|Romanian Deadlift:3×10|Leg Curl:3×12|Calf Raise:3×15|Plank:3×30–45 sec"),
+      "Upper B": P("Incline DB Press:3×8–12|Machine Chest Press:3×12|One-Arm Row:3×10|Close-Grip Pulldown:3×10–12|Lateral Raise:3×15|Face Pull:3×15|Hammer Curl:3×12|Overhead Triceps Extension:3×12"),
+      "Lower B": P("Leg Press:3×12|Hip Thrust:3×10|Lunges:3×10|Leg Extension:3×12|Leg Curl:3×12|Calf Raise:3×15|Knee Raise:3×10"),
+      "Back + Shoulders + Biceps": P("Lat Pulldown:3×10–12|Seated Cable Row:3×10–12|High-to-Low Cable Row:3×12|Shoulder Press:3×8–10|Lateral Raise:3×12–15|Face Pull:3×15|Biceps Curl:3×12|Hammer Curl:2×12|Incline Walk:1×15 min"),
+      "Cardio + Core": P("Incline Walk:1×30 min|Plank:3×30–45 sec|Knee Raise:3×10|Dead Bug:3×10"),
+      "Push (Chest + Shoulders + Triceps)": P("Barbell Bench Press:3×8–10|Incline DB Press:3×10–12|Pec Fly:3×12|Shoulder Press:3×8–10|Lateral Raise:3×15|Triceps Pushdown:3×12|Overhead Triceps Extension:3×12"),
+      "Pull (Back + Rear Delt + Biceps)": P("Lat Pulldown:3×8–12|Barbell Row:3×8–10|Seated Cable Row:3×10–12|Face Pull:3×15|Rear Delt Fly:3×15|Biceps Curl:3×12|Hammer Curl:3×12"),
+      "Legs (Quads + Hamstrings + Calves)": P("Barbell Squat:4×8–10|Romanian Deadlift:3×10|Leg Press:3×12|Leg Extension:3×12|Leg Curl:3×12|Calf Raise:4×15|Plank:3×45 sec"),
+      "Chest Day": P("Barbell Bench Press:4×8–10|Incline DB Press:3×10–12|Machine Chest Press:3×12|Pec Fly:3×15|Push-ups:2×15"),
+      "Back Day": P("Deadlift:3×6–8|Lat Pulldown:4×10–12|Barbell Row:3×8–10|Seated Cable Row:3×10–12|One-Arm Row:3×10|Close-Grip Pulldown:3×12"),
+      "Shoulders Day": P("Shoulder Press:4×8–10|Lateral Raise:4×15|Rear Delt Fly:3×15|Face Pull:3×15|Shrugs:3×12"),
+      "Arms Day (Biceps + Triceps)": P("Biceps Curl:3×10–12|Preacher Curl:3×12|Hammer Curl:3×12|Triceps Pushdown:3×12|Skull Crushers:3×10–12|Overhead Triceps Extension:3×12"),
+      "Full Body A": P("Barbell Squat:3×8–10|Barbell Bench Press:3×8–10|Lat Pulldown:3×10–12|Shoulder Press:3×10|Biceps Curl:2×12|Plank:3×45 sec"),
+      "Full Body B": P("Romanian Deadlift:3×10|Incline DB Press:3×10|Seated Cable Row:3×10–12|Lunges:3×10|Lateral Raise:3×15|Triceps Pushdown:2×12"),
+      "Full Body C": P("Leg Press:3×12|Machine Chest Press:3×12|One-Arm Row:3×10|Face Pull:3×15|Hammer Curl:2×12|Knee Raise:3×12"),
+      "Arnold: Chest + Back": P("Barbell Bench Press:4×8–10|Incline DB Press:3×10|Pec Fly:3×12|Pull-ups:3×8–10|Barbell Row:4×8–10|Lat Pulldown:3×12"),
+      "Arnold: Shoulders + Arms": P("Shoulder Press:4×8–10|Lateral Raise:4×15|Rear Delt Fly:3×15|Biceps Curl:3×12|Hammer Curl:3×12|Skull Crushers:3×12|Triceps Pushdown:3×12"),
+      "Upper Power (Heavy)": P("Barbell Bench Press:4×5|Barbell Row:4×5|Shoulder Press:3×6–8|Lat Pulldown:3×8|Biceps Curl:3×8|Skull Crushers:3×8"),
+      "Lower Power (Heavy)": P("Barbell Squat:4×5|Deadlift:3×5|Leg Press:3×10|Leg Curl:3×10|Calf Raise:4×10"),
+      "Upper Hypertrophy": P("Incline DB Press:3×10–12|Pec Fly:3×12|Seated Cable Row:3×12|One-Arm Row:3×12|Lateral Raise:4×15|Hammer Curl:3×12|Triceps Pushdown:3×12"),
+      "Lower Hypertrophy": P("Leg Press:4×12|Romanian Deadlift:3×12|Lunges:3×12|Leg Extension:3×15|Leg Curl:3×15|Calf Raise:4×15"),
+      "Hybrid: Strength + Cycling": P("Barbell Squat:3×8|Barbell Bench Press:3×8|Lat Pulldown:3×10|Cycling (HIIT / Steady):1×30 min|Plank:3×45 sec"),
+      "Hybrid: HIIT + Core": P("Cycling (HIIT / Steady):1×25 min|Burpees:3×12|Mountain Climbers:3×30 sec|Knee Raise:3×12|Dead Bug:3×12"),
+      "Home / Calisthenics Upper": P("Push-ups:4×15|Pull-ups:3×8|Dips:3×10|Plank:3×45 sec|Mountain Climbers:3×30 sec"),
+      "Home / Calisthenics Lower + Core": P("Bodyweight Squats:4×20|Lunges:3×15|Calf Raise:4×20|Burpees:3×10|Dead Bug:3×12"),
+      "Rest Day": []
+    };
+
+    const SPLITS = {
+      "Upper / Lower (Default)": ["Rest Day", "Upper A", "Lower A", "Cardio + Core", "Upper B", "Lower B", "Back + Shoulders + Biceps"],
+      "Push / Pull / Legs (6 Days)": ["Rest Day", "Push (Chest + Shoulders + Triceps)", "Pull (Back + Rear Delt + Biceps)", "Legs (Quads + Hamstrings + Calves)", "Push (Chest + Shoulders + Triceps)", "Pull (Back + Rear Delt + Biceps)", "Legs (Quads + Hamstrings + Calves)"],
+      "Bro Split (One Body Part/Day)": ["Rest Day", "Chest Day", "Back Day", "Shoulders Day", "Arms Day (Biceps + Triceps)", "Legs (Quads + Hamstrings + Calves)", "Cardio + Core"],
+      "Full Body (3 Days + Cardio)": ["Rest Day", "Full Body A", "Cardio + Core", "Full Body B", "Cardio + Core", "Full Body C", "Rest Day"],
+      "Arnold Split (6 Days)": ["Rest Day", "Arnold: Chest + Back", "Arnold: Shoulders + Arms", "Legs (Quads + Hamstrings + Calves)", "Arnold: Chest + Back", "Arnold: Shoulders + Arms", "Legs (Quads + Hamstrings + Calves)"],
+      "PHUL (Power + Hypertrophy)": ["Rest Day", "Upper Power (Heavy)", "Lower Power (Heavy)", "Cardio + Core", "Upper Hypertrophy", "Lower Hypertrophy", "Rest Day"],
+      "Hybrid (Strength + Cardio/HIIT)": ["Rest Day", "Hybrid: Strength + Cycling", "Hybrid: HIIT + Core", "Upper A", "Hybrid: HIIT + Core", "Lower A", "Hybrid: Strength + Cycling"],
+      "Calisthenics / Home Bodyweight": ["Rest Day", "Home / Calisthenics Upper", "Home / Calisthenics Lower + Core", "Cardio + Core", "Home / Calisthenics Upper", "Home / Calisthenics Lower + Core", "Rest Day"]
+    };
+
+    const $ = id => document.getElementById(id);
+    const key = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+    const at = k => new Date(k + "T12:00");
+    const wd = k => at(k).toLocaleDateString("en-IN", { weekday: "long" });
+    const fmt = k => k.split("-").reverse().join("-");
+    const has = s => Array.isArray(s) && ((s[0] !== "" && s[0] != null) || (s[1] !== "" && s[1] != null));
+
+    const now = new Date(), today = key(now);
+    let day = today, importMode = "merge", authMode = "login";
+    let currentLang = localStorage.getItem("vp_lang") || "en";
+    let currentUser = localStorage.getItem("vp_current_user") || "";
+    let currentSplit = "Upper / Lower (Default)";
+    let profile = null, log = {};
+    let selectedLevel = "Intermediate", wUnit = "kg", hUnit = "cm";
+
+    const uKey = suffix => `vp_${currentUser}_${suffix}`;
+    const planFor = k => log[k]?.plan || SPLITS[currentSplit][at(k).getDay()];
+    const rec = () => log[day] || (log[day] = { plan: planFor(day), notWell: false, ex: {}, customEx: [], habits: {} });
+    const getHabits = k => log[k]?.habits || { walk: false, walkMin: "", water: 0, steps: 0, protein: 0 };
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2000);
+      const t = $("toast"); t.textContent = msg; t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 1800);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      $("tabLogin").classList.toggle("active", mode === "login");
+      $("tabSignup").classList.toggle("active", mode === "signup");
+      const dict = i18n[currentLang] || i18n.en;
+      $("authSubmitBtn").textContent = mode === "login" ? dict.loginBtn : dict.signupBtn;
+    }
+
+    function handleAuth() {
+      const u = $("authUser").value.trim().toLowerCase();
+      const p = $("authPass").value.trim();
+      if (!u || !p) { showToast("Enter username & password"); return; }
+      const users = JSON.parse(localStorage.getItem("vp_users") || "{}");
+      if (authMode === "signup") {
+        if (users[u]) { showToast("User already exists! Please login."); return; }
+        users[u] = p;
+        localStorage.setItem("vp_users", JSON.stringify(users));
+        loginSuccess(u);
+      } else {
+        if (!users[u]) { showToast("Account not found. Tap Sign Up or Demo."); return; }
+        if (users[u] !== p) { showToast("Wrong password!"); return; }
+        loginSuccess(u);
+      }
+    }
+
+    function quickDemoLogin() { loginSuccess("demo"); }
+
+    function loginSuccess(username) {
+      currentUser = username;
+      localStorage.setItem("vp_current_user", username);
+      $("authUser").value = ""; $("authPass").value = "";
+      loadUserData();
+      $("authSection").classList.add("hidden");
+      $("bottomNav").classList.remove("hidden");
+      $("statusBadge").classList.remove("hidden");
+      showToast("Welcome, " + username + "!");
+      switchTab(profile ? "today" : "profile");
+    }
+
+    function logoutUser() {
+      currentUser = "";
+      localStorage.removeItem("vp_current_user");
+      $("profileSection").classList.add("hidden");
+      $("todaySection").classList.add("hidden");
+      $("historySection").classList.add("hidden");
+      $("bottomNav").classList.add("hidden");
+      $("statusBadge").classList.add("hidden");
+      $("authSection").classList.remove("hidden");
+      showToast("Logged out!");
+    }
+
+    function loadUserData() {
+      profile = JSON.parse(localStorage.getItem(uKey("profile")) || "null");
+      selectedLevel = profile?.level || "Intermediate";
+      wUnit = profile?.wUnit || "kg";
+      hUnit = profile?.hUnit || "cm";
+      currentSplit = localStorage.getItem(uKey("split")) || "Upper / Lower (Default)";
+      if (!SPLITS[currentSplit]) currentSplit = "Upper / Lower (Default)";
+      $("splitSelect").value = currentSplit;
+      try { log = JSON.parse(localStorage.getItem(uKey("log")) || "{}") || {}; } catch (_) { log = {}; }
+      $("loggedUserBadge").textContent = "@" + currentUser;
+    }
+
+    function setLevel(lvl) {
+      selectedLevel = lvl;
+      $("lvlBeginner").classList.toggle("active", lvl === "Beginner");
+      $("lvlIntermediate").classList.toggle("active", lvl === "Intermediate");
+      $("lvlPro").classList.toggle("active", lvl === "Pro");
+    }
+
+    function setWeightUnit(u) {
+      wUnit = u;
+      $("wUnitKg").classList.toggle("active", u === "kg");
+      $("wUnitLbs").classList.toggle("active", u === "lbs");
+      $("pWeight").placeholder = u === "kg" ? "80" : "176";
+    }
+
+    function setHeightUnit(u) {
+      hUnit = u;
+      $("hUnitCm").classList.toggle("active", u === "cm");
+      $("hUnitFt").classList.toggle("active", u === "ft");
+      $("heightCmWrap").classList.toggle("hidden", u !== "cm");
+      $("heightFtWrap").classList.toggle("hidden", u !== "ft");
     }
 
     function changeLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem('wc_lang', lang);
-      document.getElementById('langSelect').value = lang;
+      currentLang = lang; localStorage.setItem("vp_lang", lang); $("langSelect").value = lang;
       const dict = i18n[lang] || i18n.en;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
       });
-      renderDashboard();
-      renderExercises();
+      setAuthMode(authMode);
+      if (currentUser) { renderProfileStats(); build(); }
     }
 
     function saveProfile() {
-      const name = document.getElementById('pName').value.trim() || "Champ";
-      const age = parseFloat(document.getElementById('pAge').value);
-      const gender = document.getElementById('pGender').value;
-      const weight = parseFloat(document.getElementById('pWeight').value);
-      const height = parseFloat(document.getElementById('pHeight').value);
-
-      if (!age || !weight || !height) {
-        alert(i18n[currentLang].fillAll);
-        return;
+      const name = $("pName").value.trim() || currentUser || "Champ";
+      const age = parseFloat($("pAge").value);
+      const gender = $("pGender").value;
+      const rawW = parseFloat($("pWeight").value);
+      let weightKg = wUnit === "lbs" ? (rawW * 0.453592) : rawW;
+      let heightCm = 0, rawFt = "", rawIn = "";
+      if (hUnit === "cm") heightCm = parseFloat($("pHeightCm").value);
+      else {
+        rawFt = parseFloat($("pHeightFt").value) || 0;
+        rawIn = parseFloat($("pHeightIn").value) || 0;
+        heightCm = (rawFt * 30.48) + (rawIn * 2.54);
       }
+      if (!age || !weightKg || !heightCm) { alert(i18n[currentLang].fillAll); return; }
 
-      // BMI
-      const hMeters = height / 100;
-      const bmi = (weight / (hMeters * hMeters)).toFixed(1);
+      const hM = heightCm / 100;
+      const bmi = (weightKg / (hM * hM)).toFixed(1);
       let bmiCat = "Normal";
       if (bmi < 18.5) bmiCat = "Underweight";
       else if (bmi >= 25 && bmi < 30) bmiCat = "Overweight";
       else if (bmi >= 30) bmiCat = "Obese";
 
-      // BMR (Mifflin-St Jeor)
-      const bmr = Math.round(
-        gender === 'male'
-          ? (10 * weight) + (6.25 * height) - (5 * age) + 5
-          : (10 * weight) + (6.25 * height) - (5 * age) - 161
-      );
+      const bmr = Math.round(gender === "male"
+        ? (10 * weightKg) + (6.25 * heightCm) - (5 * age) + 5
+        : (10 * weightKg) + (6.25 * heightCm) - (5 * age) - 161);
 
-      // Daily Protein Requirement (~1.6g per kg for active workout)
-      const proteinReq = Math.round(weight * 1.6);
+      const pFactor = selectedLevel === "Beginner" ? 1.4 : selectedLevel === "Pro" ? 1.8 : 1.6;
+      const proteinReq = Math.round(weightKg * pFactor);
 
-      profile = { name, age, gender, weight, height, bmi, bmiCat, bmr, proteinReq };
-      localStorage.setItem('wc_profile', JSON.stringify(profile));
+      profile = { name, age, gender, level: selectedLevel, wUnit, rawW, weightKg: +weightKg.toFixed(1), hUnit, heightCm: +heightCm.toFixed(1), rawFt, rawIn, bmi, bmiCat, bmr, proteinReq };
+      localStorage.setItem(uKey("profile"), JSON.stringify(profile));
       showToast(i18n[currentLang].savedMsg);
-      switchTab('today');
+      switchTab("today");
     }
 
-    function renderDashboard() {
+    function renderProfileStats() {
       if (!profile) return;
-      document.getElementById('greetingText').textContent = `${i18n[currentLang].todayWord} • ${profile.name}`;
-      document.getElementById('todayDateBadge').textContent = todayKey;
-      document.getElementById('valBMI').textContent = profile.bmi;
-      document.getElementById('catBMI').textContent = profile.bmiCat;
-      document.getElementById('valBMR').textContent = profile.bmr;
-      document.getElementById('valProtein').textContent = profile.proteinReq + "g";
+      $("greetingText").textContent = `${i18n[currentLang].todayWord} • ${profile.name}`;
+      $("levelBadge").textContent = profile.level || "Intermediate";
+      $("todayDateBadge").textContent = fmt(day);
+      $("valBMI").textContent = profile.bmi;
+      $("catBMI").textContent = profile.bmiCat;
+      $("valBMR").textContent = profile.bmr;
+      $("valProtein").textContent = profile.proteinReq + "g";
+      $("workoutUnitHint").textContent = profile.wUnit || "kg";
+    }
 
-      // Diet Progress
-      const pDone = dietLog.protein || 0;
-      const pTarget = profile.proteinReq || 100;
-      const pct = Math.min(100, Math.round((pDone / pTarget) * 100));
-      document.getElementById('dietCompletedText').textContent = `${pDone}g / ${pTarget}g`;
-      document.getElementById('dietStatusBadge').textContent = `${pct}%`;
-      document.getElementById('dietProgressBar').style.width = `${pct}%`;
-      document.getElementById('dietInput').value = pDone || '';
+    function renderHabits() {
+      const h = getHabits(day);
+      const pTarget = profile?.proteinReq || 100;
+      const pDone = Math.max(0, +h.protein || 0);
+      $("dietCompletedText").textContent = `${pDone}g / ${pTarget}g`;
+      $("dietInput").value = pDone || "";
+      $("dietProgressBar").style.width = Math.min(100, Math.round((pDone / pTarget) * 100)) + "%";
+      $("dietProgressBar").className = "progress-bar" + (pDone >= pTarget ? " done" : "");
+
+      $("mWalk").checked = !!h.walk;
+      $("mWalkMin").value = h.walkMin ?? "";
+      const water = Math.max(0, +h.water || 0), steps = Math.max(0, +h.steps || 0);
+      $("water").value = water; $("steps").value = steps || "";
+      $("waterBar").style.width = Math.min(100, Math.round((water / 15) * 100)) + "%";
+      $("waterBar").className = "progress-bar" + (water >= 15 ? " done" : "");
+      $("stepsBar").style.width = Math.min(100, Math.round((steps / 10000) * 100)) + "%";
+      $("stepsBar").className = "progress-bar" + (steps >= 10000 ? " done" : "");
+
+      const doneCount = (pDone >= pTarget ? 1 : 0) + (h.walk ? 1 : 0) + (water >= 15 ? 1 : 0) + (steps >= 10000 ? 1 : 0);
+      $("habitBadge").textContent = `${doneCount}/4 Done`;
+    }
+
+    function updateHabits(patch) {
+      const r = rec();
+      r.habits = Object.assign({ walk: false, walkMin: "", water: 0, steps: 0, protein: 0 }, r.habits || {}, patch);
+      renderHabits(); save();
     }
 
     function submitDietTarget() {
-      const val = parseFloat(document.getElementById('dietInput').value) || 0;
-      dietLog.protein = val;
-      localStorage.setItem('wc_diet_' + todayKey, JSON.stringify(dietLog));
-      renderDashboard();
-      showToast(i18n[currentLang].targetSubmitted);
+      updateHabits({ protein: Math.max(0, parseFloat($("dietInput").value) || 0) });
+      showToast(i18n[currentLang].savedMsg);
     }
 
-    function saveExercises() {
-      localStorage.setItem('wc_ex_' + todayKey, JSON.stringify(exercises));
+    function parseTarget(target) {
+      let sets = Math.max(1, parseInt(target, 10) || 1);
+      const lvl = profile?.level || "Intermediate";
+      if (!/min/.test(target)) {
+        if (lvl === "Beginner" && sets > 2) sets = sets - 1;
+        else if (lvl === "Pro") sets = sets + 1;
+      }
+      const m = target.match(/×\s*(\d+)(?:\s*[–-]\s*(\d+))?/);
+      return { sets, lo: m ? +m[1] : 1, hi: m ? +(m[2] || m[1]) : 1 };
     }
 
-    function renderExercises() {
-      const list = document.getElementById('exerciseList');
-      list.innerHTML = '';
-      const dict = i18n[currentLang] || i18n.en;
+    function resetStreak(before) {
+      const keys = Object.keys(log).filter(k => k <= before).sort().reverse();
+      let streak = 0;
+      for (const k of keys) { if (log[k]?.notWell) streak++; else break; }
+      return streak;
+    }
 
-      exercises.forEach((ex, exIdx) => {
-        const card = document.createElement('div');
-        card.className = 'exercise-card';
+    function advice(name, target, before) {
+      const keys = Object.keys(log).filter(k => k < before && (log[k].ex?.[name]?.s || []).some(has)).sort();
+      const k = keys.pop(), u = profile?.wUnit || "kg";
+      if (!k) return ["First time: start light with a weight where 2 reps remain in reserve.", "", false];
+      const e = log[k].ex[name], s = e.s.filter(has);
+      const last = fmt(k) + ": " + s.map(x => (x[0] !== "" && x[0] != null ? x[0] + " " + u : "") + (x[1] !== "" && x[1] != null ? " × " + x[1] : "")).join(", ");
+      const { lo, hi } = parseTarget(target), step = EX[name]?.[2] ?? 2.5;
+      const w = Math.max(0, ...s.map(x => +x[0] || 0));
+      const r = s.filter(x => (+x[0] || 0) === w && +x[1] > 0).map(x => +x[1]);
+      const isNotWell = !!log[before]?.notWell, streak = resetStreak(before);
 
-        let setsHTML = '';
-        ex.sets.forEach((s, sIdx) => {
-          setsHTML += `
-            <div class="set-row">
-              <div class="set-num">#${sIdx + 1}</div>
-              <input type="number" value="${s.kg}" placeholder="${dict.kgPlaceholder}" onchange="updateSet(${exIdx}, ${sIdx}, 'kg', this.value)" />
-              <input type="number" value="${s.reps}" placeholder="${dict.repsPlaceholder}" onchange="updateSet(${exIdx}, ${sIdx}, 'reps', this.value)" />
-              <input type="checkbox" class="set-check" ${s.done ? 'checked' : ''} onchange="updateSet(${exIdx}, ${sIdx}, 'done', this.checked)" />
-              <button class="del-btn" onclick="deleteSet(${exIdx}, ${sIdx})">×</button>
-            </div>
-          `;
-        });
+      if (isNotWell || e.pain) {
+        const stepDown = w && step ? Math.max(0, w - step) : 0;
+        const msg = isNotWell
+          ? `Reset mode (${streak || 1}): go 1 step down (${stepDown ? stepDown + " " + u : "light"}) and keep form clean.`
+          : "Pain logged last time: do not increase weight. Skip if pain persists.";
+        return [msg, last, true];
+      }
+      const prevKey = keys[keys.length - 1];
+      if (prevKey && log[k]?.notWell && w && step) return [`Rebuild step 1: start with ${w} ${u} × ${lo}, then +${step} ${u} next session.`, last, false];
+      let t;
+      if (!r.length) t = (w ? `Keep ${w} ${u}` : "Keep the same level") + " and log your reps or time.";
+      else if (Math.min(...r) >= hi) t = w && step ? `Overload: try ${w + step} ${u} × ${lo}.` : "Increase difficulty: add more reps or seconds.";
+      else if (Math.max(...r) < lo) t = w && step ? `Hold weight: use ${Math.max(0, w - step)} ${u} with clean form.` : "Keep the same level and progress gradually.";
+      else t = "Rep overload: aim for " + hi + " reps" + (w ? ` at ${w} ${u}.` : ".");
+      return [t, last, false];
+    }
 
+    function save() {
+      if (!currentUser) return;
+      try { localStorage.setItem(uKey("log"), JSON.stringify(log)); $("msg").textContent = "Saved locally."; }
+      catch (_) { $("msg").textContent = "Storage error."; }
+      renderCycle(); summary();
+    }
+
+    function renderCycle() {
+      const nw = !!log[day]?.notWell;
+      $("notWell").checked = nw;
+      $("statusBadge").textContent = nw ? "Reset" : "Overload";
+      $("statusBadge").className = "badge" + (nw ? " warn" : "");
+      const cKey = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 28));
+      const recent = Object.keys(log).filter(k => k >= cKey).sort();
+      const resets = recent.filter(k => log[k]?.notWell).length;
+      const activeDays = recent.filter(k => Object.values(log[k]?.ex || {}).some(e => (e.s || []).some(has))).length;
+      const walkDays = recent.filter(k => log[k]?.habits?.walk).length;
+      const waterHit = recent.filter(k => (+log[k]?.habits?.water || 0) >= 15).length;
+      const stepHit = recent.filter(k => (+log[k]?.habits?.steps || 0) >= 10000).length;
+      $("cycleInfo").textContent = `28d: ${activeDays} sessions, ${resets} resets • Walk ${walkDays}d, Water ${waterHit}d, 10k ${stepHit}d`;
+      $("cycleSummary").innerHTML = `4-Week (${fmt(cKey)} – ${fmt(today)}): <b>${activeDays}</b> sessions, <b>${resets}</b> resets | Walk: <b>${walkDays}d</b>, Water 15+: <b>${waterHit}d</b>, 10k: <b>${stepHit}d</b>`;
+    }
+
+    function build() {
+      if (!currentUser) return;
+      const plan = planFor(day);
+      $("planSelect").value = PLANS[plan] ? plan : "Rest Day";
+      renderProfileStats(); renderHabits();
+
+      const dict = i18n[currentLang] || i18n.en, u = profile?.wUnit || "kg";
+      const list = $("exerciseList"); list.innerHTML = "";
+      const allEx = [...(PLANS[plan] || []), ...(log[day]?.customEx || []).map(n => [n, "3×10–12"])];
+
+      if (!allEx.length) list.innerHTML = `<div class="small-muted" style="padding:10px 0;">Rest day. Take a light walk and get good sleep.</div>`;
+
+      allEx.forEach(([n, t]) => {
+        const e = log[day]?.ex?.[n] || {}, [tip, last, warn] = advice(n, t, day);
+        const { sets: defaultSets } = parseTarget(t);
+        const unit = /min/.test(t) ? "min" : /sec/.test(t) ? "sec" : "reps";
+        const savedSets = Array.isArray(e.s) && e.s.length ? e.s : Array.from({ length: defaultSets }, () => ["", ""]);
+        const escN = n.replace(/'/g, "\\'");
+        const displayTarget = t.replace(/^\d+/, defaultSets);
+
+        const setsHTML = savedSets.map((s, i) => `
+          <div class="set-row">
+            <div class="set-num">Set ${i + 1}</div>
+            <input type="number" min="0" step="any" inputmode="decimal" placeholder="${u}" value="${s[0] ?? ""}" onchange="updateSetVal('${escN}', ${i}, 0, this.value)" />
+            <input type="number" min="0" inputmode="numeric" placeholder="${unit}" value="${s[1] ?? ""}" onchange="updateSetVal('${escN}', ${i}, 1, this.value)" />
+            <button type="button" class="del-btn" onclick="deleteSet('${escN}', ${i})">×</button>
+          </div>`).join("");
+
+        const info = EX[n];
+        const detailsHTML = `
+          <details>
+            <summary>${dict.howTo}</summary>
+            ${info ? `<p>${info[0]}.</p><p><b>Tip:</b> ${info[1]}.</p>` : `<p>Maintain controlled form and breathe steadily.</p>`}
+            <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n + " proper form")}" target="_blank" rel="noopener">▶ Video Demo (YouTube)</a>
+          </details>`;
+
+        const card = document.createElement("div");
+        card.className = "ex-card";
         card.innerHTML = `
-          <div class="ex-header">
-            <div class="ex-name">${ex.name}</div>
-            <button class="btn btn-danger btn-sm" onclick="deleteExercise(${exIdx})">✕</button>
-          </div>
+          <div class="ex-head"><div class="ex-name">${n}</div><span class="small-muted">${displayTarget}</span></div>
+          <div class="ex-meta">${last ? "Last: " + last : "Rest: " + (unit === "reps" ? "60–120s" : "60s")}</div>
+          <div class="ex-tip ${warn ? "warn" : ""}">${tip}</div>
           ${setsHTML}
-          <button class="btn btn-outline btn-sm" style="margin-top:6px; width:100%;" onclick="addSet(${exIdx})">${dict.addSetBtn}</button>
-        `;
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%; margin-top:4px;" onclick="addSet('${escN}', ${defaultSets})">${dict.addSetBtn}</button>
+          ${detailsHTML}
+          <label class="pain-check"><input type="checkbox" ${e.pain ? "checked" : ""} onchange="togglePain('${escN}', this.checked)" /> ${dict.painLabel}</label>`;
         list.appendChild(card);
       });
+      renderCycle(); summary();
     }
 
-    function addSet(exIdx) {
-      const last = exercises[exIdx].sets[exercises[exIdx].sets.length - 1] || { kg: 0, reps: 10 };
-      exercises[exIdx].sets.push({ kg: last.kg, reps: last.reps, done: false });
-      saveExercises();
-      renderExercises();
+    function ensureEx(n, defaultSets = 3) {
+      const r = rec();
+      if (!r.ex[n]) r.ex[n] = { s: Array.from({ length: defaultSets }, () => ["", ""]), pain: false };
+      return r.ex[n];
+    }
+    function updateSetVal(n, idx, col, val) {
+      const e = ensureEx(n, idx + 1);
+      while (e.s.length <= idx) e.s.push(["", ""]);
+      e.s[idx][col] = val; save();
+    }
+    function addSet(n, defaultSets) {
+      const e = ensureEx(n, defaultSets), last = e.s[e.s.length - 1] || ["", ""];
+      e.s.push([last[0], last[1]]); save(); build();
+    }
+    function deleteSet(n, idx) {
+      const e = ensureEx(n, 1);
+      if (e.s.length > 1) { e.s.splice(idx, 1); save(); build(); }
+    }
+    function togglePain(n, checked) { ensureEx(n, 1).pain = checked; save(); }
+    function addCustomExercise() {
+      const inp = $("newExName"), name = inp.value.trim(); if (!name) return;
+      const r = rec(); r.customEx = r.customEx || [];
+      if (!r.customEx.includes(name)) r.customEx.push(name);
+      inp.value = ""; save(); build();
     }
 
-    function updateSet(exIdx, sIdx, field, val) {
-      exercises[exIdx].sets[sIdx][field] = field === 'done' ? val : (parseFloat(val) || 0);
-      saveExercises();
+    const rows = () => {
+      const out = [];
+      Object.keys(log).sort().forEach(k => Object.entries(log[k].ex || {}).forEach(([n, e]) => (e.s || []).forEach((s, i) => {
+        if (!has(s)) return;
+        const w = +s[0] || 0, reps = +s[1] || 0, vol = (w > 0 && reps > 0) ? w * reps : 0;
+        out.push([fmt(k), wd(k), log[k].plan, n, i + 1, w || "", reps || "", vol || "", e.pain ? "Yes" : "", log[k].notWell ? "Reset" : ""]);
+      })));
+      return out;
+    };
+    function totals() {
+      const t = {};
+      Object.keys(log).sort().forEach(k => {
+        const h = log[k]?.habits || {};
+        if (!(h.walk || +h.water > 0 || +h.steps > 0 || +h.protein > 0) && !Object.values(log[k]?.ex || {}).some(e => (e.s || []).some(has))) return;
+        const dk = fmt(k);
+        t[dk] = [dk, wd(k), log[k].plan || planFor(k), new Set(), 0, 0, log[k].notWell ? "Reset" : "", h];
+      });
+      rows().forEach(r => { const x = t[r[0]]; if (x) { x[3].add(r[3]); x[4]++; x[5] += +r[7] || 0; } });
+      return Object.values(t).map(x => [x[0], x[1], x[2], x[3].size, x[4], x[5], x[6] || "", x[7].walk ? "Yes" : "", +x[7].water || 0, +x[7].steps || 0, +x[7].protein || 0]);
+    }
+    function summary() {
+      const data = totals().reverse().slice(0, 14);
+      $("sum").innerHTML = data.length ? data.map(x => {
+        const hab = [];
+        if (x[10] > 0) hab.push(`Protein ${x[10]}g`);
+        if (x[7] === "Yes") hab.push("Walk ✓");
+        if (x[8] > 0) hab.push(`Water ${x[8]}/15`);
+        if (x[9] > 0) hab.push(`Steps ${x[9]}`);
+        return `<div class="hist-item"><b>${x[1]} ${x[0]}</b> ${x[6] ? `<span class="badge warn">${x[6]}</span>` : ""}<br><span class="small-muted">${x[2]}: ${x[3]} ex, ${x[4]} sets, vol ${x[5]}${hab.length ? " • " + hab.join(" | ") : ""}</span></div>`;
+      }).join("") : `<div class="small-muted">No workouts logged yet.</div>`;
+    }
+    function downloadBlob(filename, blob) {
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+    function exportData() {
+      const sheets = [
+        ["Summary", [["Date", "Day", "Plan", "Exercises", "Sets", "Volume", "Mode", "Walk", "Water", "Steps", "Protein (g)"], ...totals()]],
+        ["Sets", [["Date", "Day", "Plan", "Exercise", "Set", "Weight", "Reps", "Volume", "Pain", "Mode"], ...rows()]]
+      ];
+      if (window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        sheets.forEach(([n, d]) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(d), n));
+        downloadBlob(`vyayam-pro-${currentUser}-${fmt(today)}.xlsx`, new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+        showToast("Excel downloaded!"); return;
+      }
+      const csv = sheets[0][1].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      downloadBlob(`vyayam-pro-${currentUser}-${fmt(today)}.csv`, new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      showToast("CSV downloaded!");
     }
 
-    function deleteSet(exIdx, sIdx) {
-      exercises[exIdx].sets.splice(sIdx, 1);
-      saveExercises();
-      renderExercises();
-    }
-
-    function addExercise() {
-      const input = document.getElementById('newExName');
-      const name = input.value.trim();
-      if (!name) return;
-      exercises.push({ id: Date.now(), name, sets: [{ kg: 0, reps: 12, done: false }] });
-      input.value = '';
-      saveExercises();
-      renderExercises();
-    }
-
-    function deleteExercise(exIdx) {
-      exercises.splice(exIdx, 1);
-      saveExercises();
-      renderExercises();
+    let timerId = null, rem = 90;
+    function renderTimer() { $("tval").textContent = String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0"); }
+    function startTimer(sec) {
+      clearInterval(timerId); rem = sec; renderTimer();
+      timerId = setInterval(() => { rem--; renderTimer(); if (rem <= 0) { clearInterval(timerId); showToast("Rest Complete!"); } }, 1000);
     }
 
     function switchTab(tab) {
-      const pSec = document.getElementById('profileSection');
-      const tSec = document.getElementById('todaySection');
-      const nToday = document.getElementById('navToday');
-      const nProf = document.getElementById('navProfile');
-
-      if (tab === 'profile' || !profile) {
-        pSec.classList.remove('hidden');
-        tSec.classList.add('hidden');
-        nProf.classList.add('active');
-        nToday.classList.remove('active');
-        if (profile) {
-          document.getElementById('pName').value = profile.name;
-          document.getElementById('pAge').value = profile.age;
-          document.getElementById('pGender').value = profile.gender;
-          document.getElementById('pWeight').value = profile.weight;
-          document.getElementById('pHeight').value = profile.height;
-        }
-      } else {
-        pSec.classList.add('hidden');
-        tSec.classList.remove('hidden');
-        nToday.classList.add('active');
-        nProf.classList.remove('active');
-        renderDashboard();
-        renderExercises();
+      if (!currentUser) { logoutUser(); return; }
+      if (!profile && tab !== "profile") tab = "profile";
+      $("profileSection").classList.toggle("hidden", tab !== "profile");
+      $("todaySection").classList.toggle("hidden", tab !== "today");
+      $("historySection").classList.toggle("hidden", tab !== "history");
+      $("navProfile").classList.toggle("active", tab === "profile");
+      $("navToday").classList.toggle("active", tab === "today");
+      $("navHistory").classList.toggle("active", tab === "history");
+      if (tab === "profile") {
+        $("pName").value = profile?.name || ""; $("pAge").value = profile?.age || ""; $("pGender").value = profile?.gender || "male";
+        setLevel(profile?.level || "Intermediate");
+        setWeightUnit(profile?.wUnit || "kg"); $("pWeight").value = profile?.rawW || profile?.weightKg || "";
+        setHeightUnit(profile?.hUnit || "cm");
+        if (profile?.hUnit === "ft") { $("pHeightFt").value = profile.rawFt ?? ""; $("pHeightIn").value = profile.rawIn ?? ""; }
+        else $("pHeightCm").value = profile?.heightCm || "";
       }
+      if (tab === "today") build();
+      if (tab === "history") { renderCycle(); summary(); }
     }
 
-    // Init
+    Object.keys(SPLITS).forEach(s => $("splitSelect").add(new Option(s, s)));
+    $("splitSelect").onchange = e => {
+      currentSplit = e.target.value;
+      localStorage.setItem(uKey("split"), currentSplit);
+      if (log[day]) log[day].plan = SPLITS[currentSplit][at(day).getDay()];
+      save(); build(); showToast("Split updated!");
+    };
+
+    for (let i = 0; i < 7; i++) {
+      const k = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7 + i));
+      $("daySelect").add(new Option(wd(k) + (k === today ? " (Today)" : ""), k));
+    }
+    Object.keys(PLANS).forEach(n => $("planSelect").add(new Option(n, n)));
+    $("daySelect").value = today;
+
+    $("daySelect").onchange = e => { day = e.target.value; build(); };
+    $("planSelect").onchange = e => { rec().plan = e.target.value; save(); build(); };
+    $("notWell").onchange = e => { rec().notWell = e.target.checked; save(); build(); };
+
+    $("mWalk").onchange = e => updateHabits({ walk: e.target.checked });
+    $("mWalkMin").onchange = e => updateHabits({ walkMin: e.target.value, walk: e.target.value > 0 ? true : $("mWalk").checked });
+    $("water").onchange = e => updateHabits({ water: Math.max(0, +e.target.value || 0) });
+    $("wMinus").onclick = () => updateHabits({ water: Math.max(0, (+getHabits(day).water || 0) - 1) });
+    $("wPlus").onclick = () => updateHabits({ water: (+getHabits(day).water || 0) + 1 });
+    $("steps").onchange = e => updateHabits({ steps: Math.max(0, +e.target.value || 0) });
+    $("sPlus1k").onclick = () => updateHabits({ steps: (+getHabits(day).steps || 0) + 1000 });
+
+    $("t60").onclick = () => startTimer(60); $("t90").onclick = () => startTimer(90);
+    $("tstop").onclick = () => { clearInterval(timerId); rem = 0; renderTimer(); };
+
+    $("xl").onclick = exportData;
+    $("expJson").onclick = () => { downloadBlob(`vyayam-pro-${currentUser}-${today}.json`, new Blob([JSON.stringify(log, null, 2)], { type: "application/json" })); showToast("JSON saved!"); };
+    $("impMerge").onclick = () => { importMode = "merge"; $("impFile").click(); };
+    $("impReplace").onclick = () => { importMode = "replace"; $("impFile").click(); };
+    $("impFile").onchange = async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        if (typeof parsed !== "object" || Array.isArray(parsed)) throw new Error();
+        log = importMode === "replace" ? parsed : Object.assign({}, log, parsed);
+        save(); build(); showToast("JSON " + importMode + "d!");
+      } catch (_) { showToast("Invalid JSON file!"); }
+      e.target.value = "";
+    };
+    $("clearDay").onclick = () => { delete log[day]; save(); build(); showToast("Day reset!"); };
+
     changeLanguage(currentLang);
-    if (profile) {
-      switchTab('today');
+    if (currentUser) {
+      loadUserData();
+      $("bottomNav").classList.remove("hidden");
+      $("statusBadge").classList.remove("hidden");
+      switchTab(profile ? "today" : "profile");
     } else {
-      switchTab('profile');
+      $("authSection").classList.remove("hidden");
     }
   </script>
 </body>
